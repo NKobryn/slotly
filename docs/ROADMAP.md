@@ -1,41 +1,41 @@
 # Roadmap
 
-## Day 1 — Foundation
+## Day 1: Foundation
 - [x] Monorepo with npm workspaces
 - [x] PostgreSQL in Docker Compose
 - [x] NestJS API skeleton, config, validation, health check
 - [x] Prisma schema: users, masters, services, working hours, bookings
 - [x] First migration
 
-## Day 2 — Authentication
+## Day 2: Authentication
 - [ ] Register / login with email and password (bcrypt)
 - [ ] JWT access tokens, `@CurrentUser()` decorator
 - [ ] Roles: CLIENT, MASTER; `RolesGuard`
 - [ ] e2e tests for auth
 
-## Day 3 — Masters and services
+## Day 3: Masters and services
 - [ ] Master profile: create, update, public page by slug
 - [ ] Services CRUD (name, duration, price)
 - [ ] Weekly working hours
 - [ ] Search and pagination of masters
 
-## Day 4 — Slots and bookings (core logic)
+## Day 4: Slots and bookings (core logic)
 - [ ] Free slot calculation from working hours, bookings and service duration
 - [ ] Booking creation in a transaction, protection from double booking
 - [ ] Cancel booking, booking statuses
 - [ ] Unit tests for slot calculation
 
-## Day 5 — Frontend: base
+## Day 5: Frontend basics
 - [ ] Next.js app, Tailwind, layout
 - [ ] Sign up / sign in pages
 - [ ] Masters catalog with search
 
-## Day 6 — Frontend: booking flow
+## Day 6: Booking flow in the frontend
 - [ ] Master page with a slot picker
 - [ ] Booking confirmation
 - [ ] Client dashboard: my bookings, cancel
 
-## Day 7 — Master dashboard and production
+## Day 7: Master dashboard and production
 - [ ] Master dashboard: schedule, services, working hours
 - [ ] Email reminders
 - [ ] GitHub Actions CI: lint, tests, build
