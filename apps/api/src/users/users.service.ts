@@ -29,11 +29,16 @@ export class UsersService {
 
   /** Includes passwordHash: use only for credential checks. */
   findByEmailWithPassword(email: string): Promise<User | null> {
-    return this.prisma.user.findUnique({ where: { email: normalizeEmail(email) } });
+    return this.prisma.user.findUnique({
+      where: { email: normalizeEmail(email) },
+    });
   }
 
   findById(id: string): Promise<PublicUser | null> {
-    return this.prisma.user.findUnique({ where: { id }, select: publicUserSelect });
+    return this.prisma.user.findUnique({
+      where: { id },
+      select: publicUserSelect,
+    });
   }
 
   create(data: CreateUserData): Promise<PublicUser> {

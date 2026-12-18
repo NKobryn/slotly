@@ -16,7 +16,9 @@ import { RolesGuard } from './guards/roles.guard.js';
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
         secret: config.get('JWT_SECRET', { infer: true }),
-        signOptions: { expiresIn: config.get('JWT_TTL_SECONDS', { infer: true }) },
+        signOptions: {
+          expiresIn: config.get('JWT_TTL_SECONDS', { infer: true }),
+        },
       }),
     }),
   ],

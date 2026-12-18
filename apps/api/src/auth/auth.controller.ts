@@ -1,6 +1,19 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UnauthorizedException } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { type PublicUser, UsersService } from '../users/users.service.js';
-import { type LoginDto, loginSchema, type RegisterDto, registerSchema } from './auth.schemas.js';
+import {
+  type LoginDto,
+  loginSchema,
+  type RegisterDto,
+  registerSchema,
+} from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
 import type { AuthResponse, AuthUser } from './auth.types.js';
 import { CurrentUser } from './decorators/current-user.decorator.js';
@@ -15,7 +28,9 @@ export class AuthController {
 
   @Public()
   @Post('register')
-  register(@Body({ schema: registerSchema }) dto: RegisterDto): Promise<AuthResponse> {
+  register(
+    @Body({ schema: registerSchema }) dto: RegisterDto,
+  ): Promise<AuthResponse> {
     return this.auth.register(dto);
   }
 

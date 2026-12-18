@@ -1,11 +1,15 @@
 import { z } from 'zod';
 
 export const envSchema = z.object({
-  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  NODE_ENV: z
+    .enum(['development', 'test', 'production'])
+    .default('development'),
   API_PORT: z.coerce.number().int().positive().default(4000),
   DATABASE_URL: z.url(),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
-  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters long'),
+  JWT_SECRET: z
+    .string()
+    .min(32, 'JWT_SECRET must be at least 32 characters long'),
   /** Access token lifetime in seconds. Default: 1 day. */
   JWT_TTL_SECONDS: z.coerce.number().int().positive().default(86_400),
 });

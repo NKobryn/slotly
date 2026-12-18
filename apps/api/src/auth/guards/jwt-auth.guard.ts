@@ -42,7 +42,9 @@ export class JwtAuthGuard implements CanActivate {
   }
 }
 
-export function extractBearerToken(header: string | undefined): string | undefined {
+export function extractBearerToken(
+  header: string | undefined,
+): string | undefined {
   const [type, token] = header?.split(' ') ?? [];
   return type === 'Bearer' && token ? token : undefined;
 }
