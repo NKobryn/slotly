@@ -7,6 +7,7 @@ import { HealthModule } from './health/health.module.js';
 import { MastersModule } from './masters/masters.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ServicesModule } from './services/services.module.js';
+import { WorkingHoursModule } from './working-hours/working-hours.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { ServicesModule } from './services/services.module.js';
     AuthModule,
     MastersModule,
     ServicesModule,
+    WorkingHoursModule,
   ],
   providers: [
     // Validates every @Body/@Query/@Param that declares a zod `schema`.
