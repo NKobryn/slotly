@@ -1,3 +1,4 @@
+import type { Request } from 'express';
 import type { Role } from '../generated/prisma/client.js';
 import type { PublicUser } from '../users/users.service.js';
 
@@ -11,6 +12,10 @@ export interface JwtPayload {
 export interface AuthUser {
   id: string;
   role: Role;
+}
+
+export interface AuthenticatedRequest extends Request {
+  user?: AuthUser;
 }
 
 export interface AuthResponse {
