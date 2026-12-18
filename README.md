@@ -70,6 +70,11 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 | DELETE | `/api/masters/me/services/:id`  | master | Hide a service (204)                                 |
 | GET    | `/api/masters/me/working-hours` | master | Own weekly schedule and its time zone                |
 | PUT    | `/api/masters/me/working-hours` | master | Replace the whole week, `[]` means no working days   |
+| GET    | `/api/masters/:slug/slots`      | public | Free slots of a day: `?serviceId=&date=2026-12-21`   |
+| POST   | `/api/bookings`                 | client | Book a free slot: `{ serviceId, startsAt }`          |
+| GET    | `/api/bookings/me`              | user   | Own bookings (`?when=upcoming` or `past`)            |
+| POST   | `/api/bookings/:id/cancel`      | user   | Cancel a confirmed booking before it starts          |
+| POST   | `/api/bookings/:id/complete`    | master | Mark a finished booking as completed                 |
 
 ### Master profiles
 
@@ -132,6 +137,24 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
   a 400 that points at the interval, touching ones (09:00–13:00, 13:00–18:00) are fine.
 - PUT replaces the whole week in one transaction, so a half-saved schedule never exists.
 - Existing bookings are kept when the schedule changes.
+
+### Slots and bookings
+
+- **Free slots** start every 15 minutes from the beginning of each working interval and
+  must fit the whole service. Slots that overlap a confirmed booking, start in less than
+  an hour or are more than 60 days ahead are not shown.
+- **Time zones.** Working hours are local time of the master, bookings are UTC instants.
+  The conversion is done with `Intl` and handles daylight saving days: the hour skipped
+  in spring has no slots.
+- **No double booking.** A Postgres exclusion constraint forbids two confirmed bookings
+  of one master that overlap in time (`btree_gist`, `tstzrange(starts_at, ends_at, '[)')`).
+  If two clients pick the same slot at once, one gets 201 and the other 409.
+  Cancelled bookings don't count, so a cancelled slot can be booked again.
+- **Statuses.** `CONFIRMED` → `CANCELLED` (by the client or the master, before the start)
+  or `COMPLETED` (by the master, after the end). Changes apply only to a confirmed
+  booking in one SQL statement, so two parallel changes can't both win.
+- The same function computes slots for the calendar and checks a new booking,
+  so the rules can't drift apart.
 
 ### Security notes
 

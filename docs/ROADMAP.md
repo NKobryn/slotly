@@ -20,10 +20,10 @@
 - [x] Search and pagination of masters
 
 ## Day 4: Slots and bookings (core logic)
-- [ ] Free slot calculation from working hours, bookings and service duration
-- [ ] Booking creation in a transaction, protection from double booking
-- [ ] Cancel booking, booking statuses
-- [ ] Unit tests for slot calculation
+- [x] Free slot calculation from working hours, bookings and service duration
+- [x] Booking creation in a transaction, protection from double booking
+- [x] Cancel booking, booking statuses
+- [x] Unit tests for slot calculation
 
 ## Day 5: Frontend basics
 - [ ] Next.js app, Tailwind, layout
