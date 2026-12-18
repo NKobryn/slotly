@@ -52,12 +52,25 @@ The API is served at http://localhost:4000/api.
 
 All routes require a `Authorization: Bearer <token>` header unless marked as public.
 
-| Method | Route                | Access | Description                              |
-| ------ | -------------------- | ------ | ---------------------------------------- |
-| GET    | `/api/health`        | public | API and database status                  |
-| POST   | `/api/auth/register` | public | Sign up as a client or a master          |
-| POST   | `/api/auth/login`    | public | Sign in, returns an access token         |
-| GET    | `/api/auth/me`       | user   | Current user profile                     |
+| Method | Route                | Access | Description                                          |
+| ------ | -------------------- | ------ | ---------------------------------------------------- |
+| GET    | `/api/health`        | public | API and database status                              |
+| POST   | `/api/auth/register` | public | Sign up as a client or a master                      |
+| POST   | `/api/auth/login`    | public | Sign in, returns an access token                     |
+| GET    | `/api/auth/me`       | user   | Current user profile                                 |
+| POST   | `/api/masters/me`    | master | Create own master profile (one per account)          |
+| GET    | `/api/masters/me`    | master | Own master profile                                   |
+| PATCH  | `/api/masters/me`    | master | Update own profile, send `null` to clear a field     |
+| GET    | `/api/masters/:slug` | public | Public page: profile, active services, working hours |
+
+### Master profiles
+
+- The slug is generated from the display name with Ukrainian transliteration:
+  "Олег Барбер" becomes `oleh-barber`, the next one `oleh-barber-2`.
+  A master can also choose their own slug.
+- Renaming a profile keeps the slug, so links that were already shared keep working.
+- `timezone` is an IANA name (default `Europe/Kyiv`); working hours are stored in it.
+- `userId` is never returned: the public page doesn't reveal which account owns it.
 
 ### Security notes
 
