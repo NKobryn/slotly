@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import type { AuthUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { Public } from '../auth/decorators/public.decorator.js';
@@ -6,9 +14,16 @@ import { Roles } from '../auth/decorators/roles.decorator.js';
 import {
   type CreateMasterProfileDto,
   createMasterProfileSchema,
+  type SearchMastersQuery,
+  searchMastersSchema,
   type UpdateMasterProfileDto,
   updateMasterProfileSchema,
 } from './masters.schemas.js';
+import {
+  type MasterCard,
+  MastersSearchService,
+  type Page,
+} from './masters-search.service.js';
 import {
   MastersService,
   type OwnMasterProfile,
@@ -17,7 +32,19 @@ import {
 
 @Controller('masters')
 export class MastersController {
-  constructor(private readonly masters: MastersService) {}
+  constructor(
+    private readonly masters: MastersService,
+    private readonly search: MastersSearchService,
+  ) {}
+
+  /** The catalog: GET /masters?q=barber&city=Lviv&page=2&limit=20 */
+  @Public()
+  @Get()
+  findMany(
+    @Query({ schema: searchMastersSchema }) query: SearchMastersQuery,
+  ): Promise<Page<MasterCard>> {
+    return this.search.search(query);
+  }
 
   // The /me routes are declared before /:slug, so "me" is never read as a slug.
 
