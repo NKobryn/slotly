@@ -16,7 +16,7 @@
 ## Day 3: Masters and services
 - [x] Master profile: create, update, public page by slug
 - [x] Services CRUD (name, duration, price)
-- [ ] Weekly working hours
+- [x] Weekly working hours
 - [ ] Search and pagination of masters
 
 ## Day 4: Slots and bookings (core logic)

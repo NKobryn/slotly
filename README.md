@@ -52,21 +52,23 @@ The API is served at http://localhost:4000/api.
 
 All routes require a `Authorization: Bearer <token>` header unless marked as public.
 
-| Method | Route                          | Access | Description                                          |
-| ------ | ------------------------------ | ------ | ---------------------------------------------------- |
-| GET    | `/api/health`                  | public | API and database status                              |
-| POST   | `/api/auth/register`           | public | Sign up as a client or a master                      |
-| POST   | `/api/auth/login`              | public | Sign in, returns an access token                     |
-| GET    | `/api/auth/me`                 | user   | Current user profile                                 |
-| POST   | `/api/masters/me`              | master | Create own master profile (one per account)          |
-| GET    | `/api/masters/me`              | master | Own master profile                                   |
-| PATCH  | `/api/masters/me`              | master | Update own profile, send `null` to clear a field     |
-| GET    | `/api/masters/:slug`           | public | Public page: profile, active services, working hours |
-| GET    | `/api/masters/:slug/services`  | public | Active services of a master                          |
-| GET    | `/api/masters/me/services`     | master | All own services, hidden ones too                    |
-| POST   | `/api/masters/me/services`     | master | Add a service                                        |
-| PATCH  | `/api/masters/me/services/:id` | master | Update a service, `isActive: true` brings it back    |
-| DELETE | `/api/masters/me/services/:id` | master | Hide a service (204)                                 |
+| Method | Route                           | Access | Description                                          |
+| ------ | ------------------------------- | ------ | ---------------------------------------------------- |
+| GET    | `/api/health`                   | public | API and database status                              |
+| POST   | `/api/auth/register`            | public | Sign up as a client or a master                      |
+| POST   | `/api/auth/login`               | public | Sign in, returns an access token                     |
+| GET    | `/api/auth/me`                  | user   | Current user profile                                 |
+| POST   | `/api/masters/me`               | master | Create own master profile (one per account)          |
+| GET    | `/api/masters/me`               | master | Own master profile                                   |
+| PATCH  | `/api/masters/me`               | master | Update own profile, send `null` to clear a field     |
+| GET    | `/api/masters/:slug`            | public | Public page: profile, active services, working hours |
+| GET    | `/api/masters/:slug/services`   | public | Active services of a master                          |
+| GET    | `/api/masters/me/services`      | master | All own services, hidden ones too                    |
+| POST   | `/api/masters/me/services`      | master | Add a service                                        |
+| PATCH  | `/api/masters/me/services/:id`  | master | Update a service, `isActive: true` brings it back    |
+| DELETE | `/api/masters/me/services/:id`  | master | Hide a service (204)                                 |
+| GET    | `/api/masters/me/working-hours` | master | Own weekly schedule and its time zone                |
+| PUT    | `/api/masters/me/working-hours` | master | Replace the whole week, `[]` means no working days   |
 
 ### Master profiles
 
@@ -83,6 +85,24 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 - Durations are multiples of 5 minutes (5 to 480), because free slots are built on a 5-minute grid.
 - DELETE hides a service instead of removing it: past bookings still point to it.
 - Another master's service returns 404, not 403, so service ids can't be probed.
+
+### Working hours
+
+```json
+{
+  "intervals": [
+    { "dayOfWeek": 1, "startMinute": 540, "endMinute": 780 },
+    { "dayOfWeek": 1, "startMinute": 840, "endMinute": 1080 }
+  ]
+}
+```
+
+- `dayOfWeek` is 0 (Sunday) to 6 (Saturday); times are minutes since midnight in the
+  master's time zone (540 = 09:00), on a 5-minute grid, up to 1440 (midnight).
+- Several intervals per day make breaks possible; overlapping ones are rejected with
+  a 400 that points at the interval, touching ones (09:00–13:00, 13:00–18:00) are fine.
+- PUT replaces the whole week in one transaction, so a half-saved schedule never exists.
+- Existing bookings are kept when the schedule changes.
 
 ### Security notes
 
