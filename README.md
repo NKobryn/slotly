@@ -46,7 +46,27 @@ npm run db:migrate --workspace=api
 npm run dev:api
 ```
 
-The API is served at http://localhost:4000/api. Health check: `GET /api/health`.
+The API is served at http://localhost:4000/api.
+
+## API
+
+All routes require a `Authorization: Bearer <token>` header unless marked as public.
+
+| Method | Route                | Access | Description                              |
+| ------ | -------------------- | ------ | ---------------------------------------- |
+| GET    | `/api/health`        | public | API and database status                  |
+| POST   | `/api/auth/register` | public | Sign up as a client or a master          |
+| POST   | `/api/auth/login`    | public | Sign in, returns an access token         |
+| GET    | `/api/auth/me`       | user   | Current user profile                     |
+
+### Security notes
+
+- Passwords are hashed with bcrypt (12 rounds); hashes never leave the API.
+- Every route is protected by a global JWT guard; public routes opt out with `@Public()`.
+- Role checks use `@Roles('MASTER')` and return 403, unauthenticated requests get 401.
+- Login returns the same error for an unknown email and a wrong password, and takes
+  about the same time in both cases, so emails can't be enumerated.
+- Request bodies are validated with zod schemas; invalid input gets a 400 with field errors.
 
 ## Tests
 

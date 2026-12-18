@@ -8,10 +8,10 @@
 - [x] First migration
 
 ## Day 2: Authentication
-- [ ] Register / login with email and password (bcrypt)
-- [ ] JWT access tokens, `@CurrentUser()` decorator
-- [ ] Roles: CLIENT, MASTER; `RolesGuard`
-- [ ] e2e tests for auth
+- [x] Register / login with email and password (bcrypt)
+- [x] JWT access tokens, `@CurrentUser()` decorator
+- [x] Roles: CLIENT, MASTER; `RolesGuard`
+- [x] e2e tests for auth
 
 ## Day 3: Masters and services
 - [ ] Master profile: create, update, public page by slug
