@@ -143,6 +143,18 @@ export class MastersService {
     return profile;
   }
 
+  /** For routes under /masters/me/...: the master's profile id, or 404 if there is none. */
+  async getOwnProfileId(userId: string): Promise<string> {
+    const profile = await this.prisma.masterProfile.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!profile) {
+      throw new NotFoundException('Create your master profile first');
+    }
+    return profile.id;
+  }
+
   private async hasProfile(userId: string): Promise<boolean> {
     const profile = await this.prisma.masterProfile.findUnique({
       where: { userId },

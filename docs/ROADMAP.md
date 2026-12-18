@@ -15,7 +15,7 @@
 
 ## Day 3: Masters and services
 - [x] Master profile: create, update, public page by slug
-- [ ] Services CRUD (name, duration, price)
+- [x] Services CRUD (name, duration, price)
 - [ ] Weekly working hours
 - [ ] Search and pagination of masters
 
