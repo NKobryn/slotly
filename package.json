@@ -1,0 +1,18 @@
+{
+  "name": "slotly",
+  "private": true,
+  "description": "Online booking for independent professionals: barbers, therapists, tutors",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "dev:api": "npm run start:dev --workspace=api",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  }
+}
