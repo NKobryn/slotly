@@ -1,5 +1,7 @@
-import { Module } from '@nestjs/common';
+import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_PIPE } from '@nestjs/core';
+import { AuthModule } from './auth/auth.module.js';
 import { validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -14,6 +16,12 @@ import { PrismaModule } from './prisma/prisma.module.js';
     }),
     PrismaModule,
     HealthModule,
+    AuthModule,
+  ],
+  providers: [
+    // Validates every @Body/@Query/@Param that declares a zod `schema`.
+    // Registered here (not in main.ts) so e2e tests get it too.
+    { provide: APP_PIPE, useValue: new StandardSchemaValidationPipe() },
   ],
 })
 export class AppModule {}
