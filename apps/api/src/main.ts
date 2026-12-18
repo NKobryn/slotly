@@ -1,8 +1,19 @@
+import { Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import type { Env } from './config/env.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.API_PORT ?? 4000);
+  const config = app.get<ConfigService<Env, true>>(ConfigService);
+
+  app.setGlobalPrefix('api');
+  app.enableCors({ origin: config.get('CORS_ORIGIN', { infer: true }) });
+  app.enableShutdownHooks();
+
+  const port = config.get('API_PORT', { infer: true });
+  await app.listen(port);
+  Logger.log(`API is running on http://localhost:${port}/api`, 'Bootstrap');
 }
 await bootstrap();
