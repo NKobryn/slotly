@@ -56,3 +56,25 @@ export const updateMasterProfileSchema = z
 
 export type CreateMasterProfileDto = z.infer<typeof createMasterProfileSchema>;
 export type UpdateMasterProfileDto = z.infer<typeof updateMasterProfileSchema>;
+
+export const MAX_PAGE_SIZE = 50;
+
+/** An empty `?city=` from a form means "no filter", not "city equals empty string". */
+const optionalFilter = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((value) => value || undefined);
+
+/** Query strings are always text, so numbers are coerced. */
+export const searchMastersSchema = z.object({
+  q: optionalFilter(100),
+  specialty: optionalFilter(60),
+  city: optionalFilter(80),
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+  limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(20),
+});
+
+export type SearchMastersQuery = z.infer<typeof searchMastersSchema>;
