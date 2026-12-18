@@ -52,16 +52,21 @@ The API is served at http://localhost:4000/api.
 
 All routes require a `Authorization: Bearer <token>` header unless marked as public.
 
-| Method | Route                | Access | Description                                          |
-| ------ | -------------------- | ------ | ---------------------------------------------------- |
-| GET    | `/api/health`        | public | API and database status                              |
-| POST   | `/api/auth/register` | public | Sign up as a client or a master                      |
-| POST   | `/api/auth/login`    | public | Sign in, returns an access token                     |
-| GET    | `/api/auth/me`       | user   | Current user profile                                 |
-| POST   | `/api/masters/me`    | master | Create own master profile (one per account)          |
-| GET    | `/api/masters/me`    | master | Own master profile                                   |
-| PATCH  | `/api/masters/me`    | master | Update own profile, send `null` to clear a field     |
-| GET    | `/api/masters/:slug` | public | Public page: profile, active services, working hours |
+| Method | Route                          | Access | Description                                          |
+| ------ | ------------------------------ | ------ | ---------------------------------------------------- |
+| GET    | `/api/health`                  | public | API and database status                              |
+| POST   | `/api/auth/register`           | public | Sign up as a client or a master                      |
+| POST   | `/api/auth/login`              | public | Sign in, returns an access token                     |
+| GET    | `/api/auth/me`                 | user   | Current user profile                                 |
+| POST   | `/api/masters/me`              | master | Create own master profile (one per account)          |
+| GET    | `/api/masters/me`              | master | Own master profile                                   |
+| PATCH  | `/api/masters/me`              | master | Update own profile, send `null` to clear a field     |
+| GET    | `/api/masters/:slug`           | public | Public page: profile, active services, working hours |
+| GET    | `/api/masters/:slug/services`  | public | Active services of a master                          |
+| GET    | `/api/masters/me/services`     | master | All own services, hidden ones too                    |
+| POST   | `/api/masters/me/services`     | master | Add a service                                        |
+| PATCH  | `/api/masters/me/services/:id` | master | Update a service, `isActive: true` brings it back    |
+| DELETE | `/api/masters/me/services/:id` | master | Hide a service (204)                                 |
 
 ### Master profiles
 
@@ -71,6 +76,13 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 - Renaming a profile keeps the slug, so links that were already shared keep working.
 - `timezone` is an IANA name (default `Europe/Kyiv`); working hours are stored in it.
 - `userId` is never returned: the public page doesn't reveal which account owns it.
+
+### Services
+
+- Prices are stored in minor units (`priceCents`, e.g. `40000` = 400.00 UAH) to avoid floating point errors.
+- Durations are multiples of 5 minutes (5 to 480), because free slots are built on a 5-minute grid.
+- DELETE hides a service instead of removing it: past bookings still point to it.
+- Another master's service returns 404, not 403, so service ids can't be probed.
 
 ### Security notes
 
