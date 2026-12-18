@@ -6,6 +6,7 @@ import { validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
 import { MastersModule } from './masters/masters.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ServicesModule } from './services/services.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
     HealthModule,
     AuthModule,
     MastersModule,
+    ServicesModule,
   ],
   providers: [
     // Validates every @Body/@Query/@Param that declares a zod `schema`.
