@@ -47,3 +47,10 @@ npm run dev:api
 ```
 
 The API is served at http://localhost:4000/api. Health check: `GET /api/health`.
+
+## Tests
+
+```bash
+npm test                                # unit tests
+npm run test:e2e --workspace=api        # e2e tests (needs the database running)
+```

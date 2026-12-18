@@ -1,11 +1,11 @@
 # Roadmap
 
 ## Day 1 — Foundation
-- [ ] Monorepo with npm workspaces
-- [ ] PostgreSQL in Docker Compose
-- [ ] NestJS API skeleton, config, validation, health check
-- [ ] Prisma schema: users, masters, services, working hours, bookings
-- [ ] First migration
+- [x] Monorepo with npm workspaces
+- [x] PostgreSQL in Docker Compose
+- [x] NestJS API skeleton, config, validation, health check
+- [x] Prisma schema: users, masters, services, working hours, bookings
+- [x] First migration
 
 ## Day 2 — Authentication
 - [ ] Register / login with email and password (bcrypt)
