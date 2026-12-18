@@ -58,6 +58,7 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 | POST   | `/api/auth/register`            | public | Sign up as a client or a master                      |
 | POST   | `/api/auth/login`               | public | Sign in, returns an access token                     |
 | GET    | `/api/auth/me`                  | user   | Current user profile                                 |
+| GET    | `/api/masters`                  | public | Catalog: search, filters and pages                   |
 | POST   | `/api/masters/me`               | master | Create own master profile (one per account)          |
 | GET    | `/api/masters/me`               | master | Own master profile                                   |
 | PATCH  | `/api/masters/me`               | master | Update own profile, send `null` to clear a field     |
@@ -78,6 +79,34 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 - Renaming a profile keeps the slug, so links that were already shared keep working.
 - `timezone` is an IANA name (default `Europe/Kyiv`); working hours are stored in it.
 - `userId` is never returned: the public page doesn't reveal which account owns it.
+
+### Catalog search
+
+`GET /api/masters?q=manicure&specialty=Nails&city=Lviv&page=1&limit=20`
+
+```json
+{
+  "items": [
+    {
+      "slug": "iryna-nails",
+      "displayName": "Iryna Nails",
+      "specialty": "Nails",
+      "city": "Lviv",
+      "priceFrom": { "priceCents": 55000, "currency": "UAH" }
+    }
+  ],
+  "page": 1,
+  "limit": 20,
+  "total": 1,
+  "totalPages": 1
+}
+```
+
+- `q` looks in the name, the specialty and the names of active services; `specialty` and
+  `city` match exactly. All filters ignore letter case; `%` and `_` are plain characters.
+- Only masters with at least one active service are listed: an empty profile can't be booked.
+- Sorted by name, with the id as a tie-breaker, so pages don't skip or repeat masters.
+- `limit` is 1 to 50 (default 20). The count and the page are read in one transaction.
 
 ### Services
 

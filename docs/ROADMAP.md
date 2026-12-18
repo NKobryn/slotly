@@ -17,7 +17,7 @@
 - [x] Master profile: create, update, public page by slug
 - [x] Services CRUD (name, duration, price)
 - [x] Weekly working hours
-- [ ] Search and pagination of masters
+- [x] Search and pagination of masters
 
 ## Day 4: Slots and bookings (core logic)
 - [ ] Free slot calculation from working hours, bookings and service duration
