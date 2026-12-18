@@ -3,6 +3,7 @@ import { validateEnv } from './env.js';
 describe('validateEnv', () => {
   const validEnv = {
     DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
+    JWT_SECRET: 'a'.repeat(32),
   };
 
   it('applies defaults', () => {
@@ -25,5 +26,13 @@ describe('validateEnv', () => {
 
   it('throws when DATABASE_URL is not a URL', () => {
     expect(() => validateEnv({ DATABASE_URL: 'not-a-url' })).toThrow(/DATABASE_URL/);
+  });
+
+  it('throws when JWT_SECRET is too short', () => {
+    expect(() => validateEnv({ ...validEnv, JWT_SECRET: 'short' })).toThrow(/JWT_SECRET/);
+  });
+
+  it('defaults JWT_TTL_SECONDS to one day', () => {
+    expect(validateEnv(validEnv).JWT_TTL_SECONDS).toBe(86_400);
   });
 });
