@@ -40,4 +40,5 @@
 - [ ] Email reminders
 - [ ] GitHub Actions CI: lint, tests, build
 - [ ] Playwright smoke test
-- [ ] Deploy (Vercel + Railway / Render)
+- [x] Deployment setup: Render blueprint, Neon, Vercel ([guide](DEPLOYMENT.md))
+- [ ] Live demo link in the README
