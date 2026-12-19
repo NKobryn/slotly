@@ -134,7 +134,7 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 - `dayOfWeek` is 0 (Sunday) to 6 (Saturday); times are minutes since midnight in the
   master's time zone (540 = 09:00), on a 5-minute grid, up to 1440 (midnight).
 - Several intervals per day make breaks possible; overlapping ones are rejected with
-  a 400 that points at the interval, touching ones (09:00–13:00, 13:00–18:00) are fine.
+  a 400 that points at the interval, touching ones (09:00-13:00, 13:00-18:00) are fine.
 - PUT replaces the whole week in one transaction, so a half-saved schedule never exists.
 - Existing bookings are kept when the schedule changes.
 
