@@ -26,9 +26,9 @@
 - [x] Unit tests for slot calculation
 
 ## Day 5: Frontend basics
-- [ ] Next.js app, Tailwind, layout
-- [ ] Sign up / sign in pages
-- [ ] Masters catalog with search
+- [x] Next.js app, Tailwind, layout
+- [x] Sign up / sign in pages
+- [x] Masters catalog with search
 
 ## Day 6: Booking flow in the frontend
 - [ ] Master page with a slot picker
