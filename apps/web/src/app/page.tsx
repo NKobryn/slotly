@@ -1,69 +1,101 @@
-import Image from 'next/image';
+import Form from 'next/form';
+import Link from 'next/link';
 
-export default function Home() {
+const POPULAR = ['Барбер', 'Манікюр', 'Масаж', 'Психолог', 'Брови та вії'];
+
+const STEPS = [
+  {
+    title: 'Знайдіть майстра',
+    text: 'Пошук за послугою, містом чи іменем. Ціни видно одразу.',
+  },
+  {
+    title: 'Оберіть вільний час',
+    text: 'Розклад майстра оновлюється в реальному часі, без дзвінків і переписок.',
+  },
+  {
+    title: 'Прийдіть на запис',
+    text: 'Запис зберігається в кабінеті, його можна скасувати заздалегідь.',
+  },
+];
+
+// No request data here, so Next.js prerenders this page at build time.
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{' '}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{' '}
-            file.
+    <>
+      <section className="border-b border-stone-200 bg-gradient-to-b from-brand-50 to-stone-50">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:py-28">
+          <h1 className="max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">
+            Запис до майстра за хвилину
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{' '}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{' '}
-            or the{' '}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{' '}
-            center.
+          <p className="mt-4 max-w-xl text-lg text-stone-600">
+            Барбери, майстри манікюру, психологи та репетитори. Оберіть послугу,
+            подивіться вільний час і запишіться онлайн.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+          <Form
+            action="/masters"
+            className="mt-8 flex max-w-xl flex-col gap-3 sm:flex-row"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+            <label htmlFor="hero-search" className="sr-only">
+              Послуга або майстер
+            </label>
+            <input
+              id="hero-search"
+              name="q"
+              type="search"
+              placeholder="Наприклад, стрижка або манікюр"
+              className="input py-3 text-base"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <button type="submit" className="btn-primary px-6 py-3">
+              Знайти
+            </button>
+          </Form>
+
+          <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+            <span className="text-stone-500">Популярне:</span>
+            {POPULAR.map((specialty) => (
+              <Link
+                key={specialty}
+                href={{ pathname: '/masters', query: { specialty } }}
+                className="rounded-full border border-stone-300 bg-white px-3 py-1 text-stone-700 hover:border-brand-500 hover:text-brand-700"
+              >
+                {specialty}
+              </Link>
+            ))}
+          </div>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-16">
+        <h2 className="text-2xl font-bold">Як це працює</h2>
+        <ol className="mt-8 grid gap-6 sm:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="card p-6">
+              <span className="flex size-9 items-center justify-center rounded-full bg-brand-600 font-semibold text-white">
+                {index + 1}
+              </span>
+              <h3 className="mt-4 font-semibold">{step.title}</h3>
+              <p className="mt-2 text-sm text-stone-600">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="card mt-12 flex flex-col items-start justify-between gap-4 bg-brand-900 p-8 text-white sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-xl font-bold">Ви майстер?</h2>
+            <p className="mt-1 text-brand-100">
+              Створіть профіль, додайте послуги й графік. Клієнти
+              записуватимуться самі.
+            </p>
+          </div>
+          <Link
+            href={{ pathname: '/register', query: { role: 'MASTER' } }}
+            className="btn bg-white text-brand-900 hover:bg-brand-50"
+          >
+            Зареєструватися як майстер
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }
