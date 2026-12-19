@@ -49,3 +49,11 @@ export function toSearchString(
 export function hasFilters({ q, specialty, city }: CatalogFilters): boolean {
   return Boolean(q || specialty || city);
 }
+
+/** "/masters" or "/masters?q=barber&page=2", without a dangling "?". */
+export function catalogHref(
+  query: Record<string, string | number | undefined>,
+): string {
+  const search = toSearchString(query);
+  return search ? `/masters?${search}` : '/masters';
+}

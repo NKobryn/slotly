@@ -7,6 +7,7 @@ import { Pagination } from '@/components/pagination';
 import { api } from '@/lib/api';
 import {
   CATALOG_PAGE_SIZE,
+  catalogHref,
   hasFilters,
   parseCatalogQuery,
   toSearchString,
@@ -43,7 +44,9 @@ async function Catalog({
     <div className="mt-6 space-y-6">
       <SearchFilters filters={query} />
 
-      {result.items.length === 0 ? (
+      {result.items.length === 0 && result.total > 0 ? (
+        <PageOutOfRange firstPageHref={catalogHref({ ...query, page: 1 })} />
+      ) : result.items.length === 0 ? (
         <EmptyState filtered={hasFilters(query)} />
       ) : (
         <>
@@ -60,10 +63,23 @@ async function Catalog({
           <Pagination
             page={result.page}
             totalPages={result.totalPages}
-            hrefFor={(page) => `/masters?${toSearchString({ ...query, page })}`}
+            hrefFor={(page) => catalogHref({ ...query, page })}
           />
         </>
       )}
+    </div>
+  );
+}
+
+/** E.g. an old link to page 5 after masters left and only 2 pages remain. */
+function PageOutOfRange({ firstPageHref }: { firstPageHref: string }) {
+  return (
+    <div className="card px-6 py-16 text-center">
+      <h2 className="text-lg font-semibold">Такої сторінки немає</h2>
+      <p className="mt-1 text-stone-600">Результатів менше, ніж було раніше.</p>
+      <Link href={firstPageHref} className="btn-secondary mt-6">
+        На першу сторінку
+      </Link>
     </div>
   );
 }
