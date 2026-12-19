@@ -5,6 +5,8 @@ export const envSchema = z.object({
     .enum(['development', 'test', 'production'])
     .default('development'),
   API_PORT: z.coerce.number().int().positive().default(4000),
+  /** Set by hosting platforms (Render, Railway, Heroku); wins over API_PORT. */
+  PORT: z.coerce.number().int().positive().optional(),
   DATABASE_URL: z.url(),
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
   JWT_SECRET: z
@@ -15,6 +17,11 @@ export const envSchema = z.object({
 });
 
 export type Env = z.infer<typeof envSchema>;
+
+/** The port to listen on: the platform's PORT if set, otherwise API_PORT. */
+export function listenPort(env: Pick<Env, 'PORT' | 'API_PORT'>): number {
+  return env.PORT ?? env.API_PORT;
+}
 
 /**
  * Fails fast on startup when the environment is misconfigured,

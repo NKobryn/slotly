@@ -1,4 +1,23 @@
-import { validateEnv } from './env.js';
+import { listenPort, validateEnv } from './env.js';
+
+describe('listenPort', () => {
+  it('uses API_PORT locally', () => {
+    expect(listenPort({ PORT: undefined, API_PORT: 4000 })).toBe(4000);
+  });
+
+  it('prefers the PORT set by the hosting platform', () => {
+    expect(listenPort({ PORT: 10000, API_PORT: 4000 })).toBe(10000);
+  });
+
+  it('reads PORT from the environment as a number', () => {
+    const env = validateEnv({
+      DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
+      JWT_SECRET: 'a'.repeat(32),
+      PORT: '10000',
+    });
+    expect(listenPort(env)).toBe(10000);
+  });
+});
 
 describe('validateEnv', () => {
   const validEnv = {
