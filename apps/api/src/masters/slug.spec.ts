@@ -6,7 +6,7 @@ describe('slugify', () => {
     ['Олег Барбер', 'oleh-barber'],
     ['Щасливий Юрій', 'shchaslyvyi-iurii'],
     ['Ґрунт і Їжа', 'grunt-i-izha'],
-    ["Ім'я  —  Майстер!", 'imia-maister'],
+    ["Ім'я  /  Майстер!", 'imia-maister'],
     ['José Café', 'jose-cafe'],
     ['  --Hello__World--  ', 'hello-world'],
   ])('%s -> %s', (input, expected) => {

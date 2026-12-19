@@ -22,7 +22,7 @@ A master publishes services and working hours, clients pick a free slot and book
 slotly/
 ├── apps/
 │   ├── api/        # NestJS REST API
-│   └── web/        # Next.js frontend (coming soon)
+│   └── web/        # Next.js frontend
 ├── docs/           # roadmap and architecture notes
 └── docker-compose.yml
 ```
@@ -39,14 +39,30 @@ npm install
 cp .env.example .env
 npm run db:up
 
-# 3. apply database migrations
+# 3. apply database migrations and add demo data
 npm run db:migrate --workspace=api
+npm run db:seed
 
-# 4. run the API in watch mode
+# 4. run the API and the web app (two terminals)
 npm run dev:api
+npm run dev:web
 ```
 
-The API is served at http://localhost:4000/api.
+- Web app: http://localhost:3000
+- API: http://localhost:4000/api
+
+### Demo accounts
+
+`npm run db:seed` adds 8 masters in Kyiv, Lviv, Odesa and Kharkiv with services and
+weekly schedules. It can be run again at any time: it replaces only the demo accounts.
+
+| Role   | Email                       | Password    |
+| ------ | --------------------------- | ----------- |
+| Client | `client@demo.slotly.test`   | `demo12345` |
+| Master | `oleh@demo.slotly.test`     | `demo12345` |
+
+Other masters: `iryna`, `anna`, `taras`, `kateryna`, `sofiia`, `dmytro`, `mariia`
+(all `@demo.slotly.test`).
 
 ## API
 
@@ -134,7 +150,7 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 - `dayOfWeek` is 0 (Sunday) to 6 (Saturday); times are minutes since midnight in the
   master's time zone (540 = 09:00), on a 5-minute grid, up to 1440 (midnight).
 - Several intervals per day make breaks possible; overlapping ones are rejected with
-  a 400 that points at the interval, touching ones (09:00–13:00, 13:00–18:00) are fine.
+  a 400 that points at the interval, touching ones (09:00-13:00, 13:00-18:00) are fine.
 - PUT replaces the whole week in one transaction, so a half-saved schedule never exists.
 - Existing bookings are kept when the schedule changes.
 
@@ -165,9 +181,31 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
   about the same time in both cases, so emails can't be enumerated.
 - Request bodies are validated with zod schemas; invalid input gets a 400 with field errors.
 
+## Frontend
+
+| Page               | What it does                                             |
+| ------------------ | -------------------------------------------------------- |
+| `/`                | Landing page with search and popular specialties         |
+| `/masters`         | Catalog: search, specialty and city filters, pages       |
+| `/masters/[slug]`  | Master page: profile, services with prices, schedule     |
+| `/login`           | Sign in                                                  |
+| `/register`        | Sign up as a client or a master                          |
+
+- **The token never reaches the browser's JavaScript.** Server Actions call the API and
+  keep the JWT in an `httpOnly`, `SameSite=Lax` cookie that expires with the token.
+  Pages read it on the server, so an XSS bug can't steal it (unlike `localStorage`).
+- **Cache Components.** Static parts of each page are prerendered at build time;
+  everything that depends on the cookie or the URL streams in inside `<Suspense>`.
+- **Filters live in the URL** (`/masters?q=...&city=...&page=2`), so a search can be shared,
+  bookmarked and opened with the back button. The form is a plain GET form and works
+  without JavaScript.
+- **Validation rules live in one place: the API.** Forms map its 400 answers to
+  Ukrainian messages next to each field and keep what the user typed.
+- **No open redirects.** `?next=` after sign in accepts only same-site paths.
+
 ## Tests
 
 ```bash
-npm test                                # unit tests
-npm run test:e2e --workspace=api        # e2e tests (needs the database running)
+npm test                                # unit tests of the API and the web app
+npm run test:e2e --workspace=api        # API e2e tests (needs the database running)
 ```
