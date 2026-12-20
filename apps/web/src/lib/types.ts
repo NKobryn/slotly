@@ -65,3 +65,40 @@ export interface PublicMasterProfile {
   services: Service[];
   workingHours: WorkingInterval[];
 }
+
+export interface Slot {
+  startsAt: string;
+  endsAt: string;
+  /** Wall-clock time in the master's time zone, e.g. "10:00". */
+  time: string;
+}
+
+export interface DaySlots {
+  date: string;
+  timezone: string;
+  serviceId: string;
+  durationMinutes: number;
+  slots: Slot[];
+}
+
+export type BookingStatus = 'CONFIRMED' | 'CANCELLED' | 'COMPLETED';
+
+/** One shape for both sides: a client reads `master`, a master reads `client`. */
+export interface Booking {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  status: BookingStatus;
+  note: string | null;
+  cancelledAt: string | null;
+  createdAt: string;
+  service: {
+    id: string;
+    name: string;
+    durationMinutes: number;
+    priceCents: number;
+    currency: string;
+  };
+  master: { slug: string; displayName: string; timezone: string };
+  client: { name: string; phone: string | null };
+}

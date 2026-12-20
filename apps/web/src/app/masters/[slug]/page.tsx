@@ -1,25 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { cache, Suspense } from 'react';
+import { Suspense } from 'react';
 import { Avatar } from '@/components/avatar';
-import { ApiError, api } from '@/lib/api';
+import { bookingHref } from '@/lib/booking-query';
 import { formatDuration, formatMinutes, formatPrice, WEEK } from '@/lib/format';
-import type { PublicMasterProfile, WorkingInterval } from '@/lib/types';
-
-/** Shared by generateMetadata and the page: one API call per request. */
-const getMaster = cache(async (slug: string) => {
-  try {
-    return await api<PublicMasterProfile>(
-      `/masters/${encodeURIComponent(slug)}`,
-    );
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) {
-      notFound();
-    }
-    throw error;
-  }
-});
+import { getMaster } from '@/lib/masters';
+import type { WorkingInterval } from '@/lib/types';
 
 export async function generateMetadata({
   params,
@@ -66,6 +52,16 @@ async function MasterProfile({
             <p className="mt-3 max-w-2xl text-stone-700">{master.bio}</p>
           )}
         </div>
+        {master.services.length > 0 && (
+          <Link
+            href={bookingHref(master.slug, {
+              serviceId: master.services[0].id,
+            })}
+            className="btn-primary sm:ml-auto sm:self-center"
+          >
+            Записатися онлайн
+          </Link>
+        )}
       </section>
 
       <div className="grid gap-8 md:grid-cols-[3fr_2fr]">
@@ -91,9 +87,16 @@ async function MasterProfile({
                       {formatDuration(service.durationMinutes)}
                     </p>
                   </div>
-                  <p className="shrink-0 font-semibold">
-                    {formatPrice(service)}
-                  </p>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <p className="font-semibold">{formatPrice(service)}</p>
+                    <Link
+                      href={bookingHref(master.slug, { serviceId: service.id })}
+                      className="btn-secondary px-3 py-1.5"
+                      aria-label={`Записатися: ${service.name}`}
+                    >
+                      Записатися
+                    </Link>
+                  </div>
                 </li>
               ))}
             </ul>
