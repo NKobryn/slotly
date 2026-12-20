@@ -31,9 +31,9 @@
 - [x] Masters catalog with search
 
 ## Day 6: Booking flow in the frontend
-- [ ] Master page with a slot picker
-- [ ] Booking confirmation
-- [ ] Client dashboard: my bookings, cancel
+- [x] Master page with a slot picker
+- [x] Booking confirmation
+- [x] Client dashboard: my bookings, cancel
 
 ## Day 7: Master dashboard and production
 - [ ] Master dashboard: schedule, services, working hours

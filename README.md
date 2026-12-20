@@ -188,6 +188,8 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 | `/`                | Landing page with search and popular specialties         |
 | `/masters`         | Catalog: search, specialty and city filters, pages       |
 | `/masters/[slug]`  | Master page: profile, services with prices, schedule     |
+| `/masters/[slug]/book` | Booking: pick a service, a day and a free time, confirm |
+| `/bookings`        | My bookings: upcoming and past, cancel                   |
 | `/login`           | Sign in                                                  |
 | `/register`        | Sign up as a client or a master                          |
 
@@ -202,6 +204,14 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 - **Validation rules live in one place: the API.** Forms map its 400 answers to
   Ukrainian messages next to each field and keep what the user typed.
 - **No open redirects.** `?next=` after sign in accepts only same-site paths.
+- **The whole booking choice lives in the URL** (`?service=...&date=...&start=...`).
+  A guest picks a time, signs in and comes back to the same slot; the page works
+  without client-side state and with the back button.
+- **The master's calendar, not the visitor's.** "Today", day names and times are
+  shown in the master's time zone, the same one the API checks bookings against.
+- **A slot taken a second ago.** If two people confirm the same time, the database
+  refuses the second booking (409); the form re-renders the page, so the taken
+  slot disappears and the visitor is asked to pick another one.
 
 ## Tests
 
