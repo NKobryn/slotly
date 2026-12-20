@@ -23,6 +23,9 @@ export async function UserNav() {
 
   return (
     <div className="flex items-center gap-3">
+      <Link href="/bookings" className="btn-ghost">
+        Мої записи
+      </Link>
       <Avatar name={user.name} size="sm" />
       <div className="hidden text-right leading-tight sm:block">
         <p className="text-sm font-medium">{user.name}</p>
