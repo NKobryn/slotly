@@ -145,3 +145,21 @@ export function formatDateTimeIn(
   const date = new Date(instant);
   return `${formatLongDate(localDateIn(timezone, date))}, ${formatTimeIn(timezone, date)}`;
 }
+
+/**
+ * The first day from `from` on which the master works, looking at most
+ * `withinDays` ahead; `from` itself if none is found.
+ */
+export function firstWorkingDay(
+  from: LocalDate,
+  workingDays: ReadonlySet<number>,
+  withinDays = DAYS_IN_STRIP,
+): LocalDate {
+  for (let i = 0; i < withinDays; i++) {
+    const day = addDays(from, i);
+    if (workingDays.has(dayOfWeekOf(day))) {
+      return day;
+    }
+  }
+  return from;
+}

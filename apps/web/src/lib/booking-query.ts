@@ -26,7 +26,11 @@ const first = (value: string | string[] | undefined) =>
  */
 export function parseBookingQuery(
   params: RawSearchParams,
-  { serviceIds, today }: { serviceIds: string[]; today: LocalDate },
+  {
+    serviceIds,
+    today,
+    defaultDate = today,
+  }: { serviceIds: string[]; today: LocalDate; defaultDate?: LocalDate },
 ): BookingSelection | undefined {
   if (serviceIds.length === 0) {
     return undefined;
@@ -41,7 +45,7 @@ export function parseBookingQuery(
       service && serviceIds.includes(service) ? service : serviceIds[0],
     date: isLocalDate(date)
       ? clampDate(date, today, addDays(today, MAX_DAYS_AHEAD))
-      : today,
+      : defaultDate,
     start: normalizeInstant(start),
   };
 }

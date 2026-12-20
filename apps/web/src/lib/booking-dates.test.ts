@@ -7,6 +7,7 @@ import {
   formatDateTimeIn,
   formatDayChip,
   formatLongDate,
+  firstWorkingDay,
   formatTimeIn,
   isLocalDate,
   localDateIn,
@@ -53,6 +54,23 @@ describe('calendar arithmetic', () => {
   it('numbers weekdays like the API, Sunday is 0', () => {
     expect(dayOfWeekOf('2026-12-20')).toBe(0);
     expect(dayOfWeekOf('2026-12-21')).toBe(1);
+  });
+});
+
+describe('firstWorkingDay', () => {
+  // 2026-12-20 is a Sunday.
+  it('skips days off', () => {
+    expect(firstWorkingDay('2026-12-20', new Set([1, 2, 3, 4, 5]))).toBe(
+      '2026-12-21',
+    );
+  });
+
+  it('keeps the day if the master works then', () => {
+    expect(firstWorkingDay('2026-12-20', new Set([0]))).toBe('2026-12-20');
+  });
+
+  it('falls back to the start when there are no working days', () => {
+    expect(firstWorkingDay('2026-12-20', new Set())).toBe('2026-12-20');
   });
 });
 

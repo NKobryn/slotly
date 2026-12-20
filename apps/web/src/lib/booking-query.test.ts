@@ -30,6 +30,13 @@ describe('parseBookingQuery', () => {
     });
   });
 
+  it('uses the default date when the URL has none', () => {
+    expect(
+      parseBookingQuery({}, { serviceIds, today, defaultDate: '2026-12-21' })
+        ?.date,
+    ).toBe('2026-12-21');
+  });
+
   it('ignores a service of another master', () => {
     expect(
       parseBookingQuery({ service: 'foreign' }, { serviceIds, today })
