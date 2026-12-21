@@ -1,5 +1,7 @@
 # Slotly
 
+[![CI](https://github.com/NKobryn/slotly/actions/workflows/ci.yml/badge.svg)](https://github.com/NKobryn/slotly/actions/workflows/ci.yml)
+
 Online booking for independent professionals: barbers, therapists, tutors, nail artists.
 A master publishes services and working hours, clients pick a free slot and book it.
 
@@ -14,7 +16,8 @@ A master publishes services and working hours, clients pick a free slot and book
 | Database  | PostgreSQL, Prisma ORM                                 |
 | Auth      | JWT, bcrypt, role-based access (client / master)       |
 | Tooling   | npm workspaces, Docker Compose, GitHub Actions         |
-| Testing   | Vitest / Jest, Supertest, Playwright                   |
+| Email     | Resend HTTP API                                        |
+| Testing   | Vitest, Supertest, Playwright                          |
 
 ## Project structure
 
@@ -91,6 +94,7 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 | GET    | `/api/bookings/me`              | user   | Own bookings (`?when=upcoming` or `past`)            |
 | POST   | `/api/bookings/:id/cancel`      | user   | Cancel a confirmed booking before it starts          |
 | POST   | `/api/bookings/:id/complete`    | master | Mark a finished booking as completed                 |
+| POST   | `/api/reminders/run`            | cron   | Email due reminders, `Bearer <CRON_SECRET>`          |
 
 ### Master profiles
 
@@ -172,6 +176,23 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 - The same function computes slots for the calendar and checks a new booking,
   so the rules can't drift apart.
 
+### Emails and reminders
+
+- **Confirmation** goes to the client right after a booking; a **reminder** about a
+  day before the visit. Times in both are in the master's time zone.
+- **An email never breaks a booking.** It is sent after the booking is saved, and a
+  failing mail provider is only logged: the client still gets 201.
+- **Reminders are triggered from outside.** A GitHub Actions cron calls
+  `POST /api/reminders/run` every hour with a shared secret. A timer inside the API
+  would not fire while a free Render service sleeps; the request wakes it up.
+- **Each reminder is sent once**, even if two runs overlap: a booking is claimed with
+  one conditional `UPDATE ... WHERE reminder_sent_at IS NULL` before its email goes
+  out. If sending fails, the claim is released and the next run retries.
+- Visits booked less than a day ahead get no separate reminder: the confirmation
+  just sent does that job.
+- **Locally nothing is sent.** Without `RESEND_API_KEY` emails are written to the API
+  log, with the address masked. User text is HTML-escaped in the email body.
+
 ### Security notes
 
 - Passwords are hashed with bcrypt (12 rounds); hashes never leave the API.
@@ -190,6 +211,10 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 | `/masters/[slug]`  | Master page: profile, services with prices, schedule     |
 | `/masters/[slug]/book` | Booking: pick a service, a day and a free time, confirm |
 | `/bookings`        | My bookings: upcoming and past, cancel                   |
+| `/dashboard`       | Master: schedule by day, week stats, mark visits done    |
+| `/dashboard/services` | Master: add, edit, hide and bring back services       |
+| `/dashboard/hours` | Master: weekly hours with breaks, copy Monday to weekdays |
+| `/dashboard/profile` | Master: create or edit the public page                 |
 | `/login`           | Sign in                                                  |
 | `/register`        | Sign up as a client or a master                          |
 
@@ -212,10 +237,28 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 - **A slot taken a second ago.** If two people confirm the same time, the database
   refuses the second booking (409); the form re-renders the page, so the taken
   slot disappears and the visitor is asked to pick another one.
+- **A guided start for masters.** A new master lands on creating their page, then
+  services and hours; the schedule shows what is still missing before clients can book.
+- **The week editor checks the API's rules while typing** (overlaps, 5-minute grid,
+  start before end) and shows the mistake next to its day; the whole week is saved
+  with one `PUT`.
 
 ## Tests
 
 ```bash
 npm test                                # unit tests of the API and the web app
 npm run test:e2e --workspace=api        # API e2e tests (needs the database running)
+npm run test:e2e --workspace=web        # Playwright smoke tests in Chromium
 ```
+
+The Playwright tests need the demo data (`npm run db:seed`) and, once, a browser:
+`npx playwright install chromium` in `apps/web`. They reuse running dev servers or
+start them.
+
+**CI** (GitHub Actions) runs on every push and pull request:
+
+| Job   | What it checks                                                        |
+| ----- | --------------------------------------------------------------------- |
+| API   | lint, unit tests, e2e tests against PostgreSQL in a service container, build |
+| Web   | lint, type check, unit tests, production build                        |
+| Smoke | production builds of both apps, demo data, Playwright in Chromium     |

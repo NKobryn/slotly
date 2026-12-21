@@ -36,9 +36,9 @@
 - [x] Client dashboard: my bookings, cancel
 
 ## Day 7: Master dashboard and production
-- [ ] Master dashboard: schedule, services, working hours
-- [ ] Email reminders
-- [ ] GitHub Actions CI: lint, tests, build
-- [ ] Playwright smoke test
+- [x] Master dashboard: schedule, services, working hours
+- [x] Email reminders
+- [x] GitHub Actions CI: lint, tests, build
+- [x] Playwright smoke test
 - [x] Deployment setup: Render blueprint, Neon, Vercel ([guide](DEPLOYMENT.md))
 - [ ] Live demo link in the README

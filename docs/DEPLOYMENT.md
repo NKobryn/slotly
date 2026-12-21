@@ -60,7 +60,27 @@ What the Blueprint does:
 The session cookie gets the `Secure` flag automatically in production, so it is sent
 only over HTTPS.
 
-## 4. Demo data (optional)
+## 4. Emails and reminders (optional)
+
+Without these settings everything works, emails are only written to the API log.
+
+1. **Resend.** Create an API key at [resend.com](https://resend.com) and set
+   `RESEND_API_KEY` on Render. The test sender `onboarding@resend.dev` delivers only to
+   the address of your Resend account; to email real clients, verify a domain there and
+   set `MAIL_FROM`, for example `Slotly <bookings@your-domain.com>`.
+2. **Links in emails.** Set `APP_URL` on Render to the Vercel address of the web app.
+3. **Reminder schedule.** Render generates `CRON_SECRET`. In the GitHub repository open
+   **Settings > Secrets and variables > Actions** and add two repository secrets:
+   - `API_URL`: `https://<service>.onrender.com/api`
+   - `CRON_SECRET`: the same value as on Render
+
+   The **Reminders** workflow then calls the API every hour. Run it once by hand from
+   the **Actions** tab to check: the log shows `{"sent":0,"failed":0}` or more.
+
+GitHub turns scheduled workflows off after 60 days without commits in a public
+repository; the Actions tab has a button to turn it back on.
+
+## 5. Demo data (optional)
 
 To show the catalog to visitors, run the seed once from your machine against the Neon
 database:
