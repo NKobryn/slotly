@@ -1,3 +1,5 @@
+import { pickFieldErrors } from './form-errors';
+
 export type AuthField = 'email' | 'password' | 'name' | 'phone' | 'role';
 
 /** Ukrainian text for each field the API can reject. */
@@ -9,20 +11,9 @@ const FIELD_MESSAGES: Record<AuthField, string> = {
   role: 'Оберіть, хто ви: клієнт чи майстер',
 };
 
-/**
- * The API answers 400 with messages like "password: Password must be...".
- * The API stays the single source of validation rules; here we only map
- * each failing field to a message for the form.
- */
+/** Maps the API's 400 messages to a message per form field. */
 export function toFieldErrors(
   messages: string[],
 ): Partial<Record<AuthField, string>> {
-  const errors: Partial<Record<AuthField, string>> = {};
-  for (const message of messages) {
-    const field = message.split(':')[0]?.trim();
-    if (field && field in FIELD_MESSAGES) {
-      errors[field as AuthField] = FIELD_MESSAGES[field as AuthField];
-    }
-  }
-  return errors;
+  return pickFieldErrors(messages, FIELD_MESSAGES);
 }
