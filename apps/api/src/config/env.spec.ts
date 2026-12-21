@@ -59,3 +59,33 @@ describe('validateEnv', () => {
     expect(validateEnv(validEnv).JWT_TTL_SECONDS).toBe(86_400);
   });
 });
+
+describe('mail and reminder settings', () => {
+  const validEnv = {
+    DATABASE_URL: 'postgresql://user:pass@localhost:5432/db',
+    JWT_SECRET: 'a'.repeat(32),
+  };
+
+  it('are optional: emails go to the log, reminders are off', () => {
+    const env = validateEnv(validEnv);
+    expect(env.RESEND_API_KEY).toBeUndefined();
+    expect(env.CRON_SECRET).toBeUndefined();
+    expect(env.APP_URL).toBe('http://localhost:3000');
+  });
+
+  it('read an empty value from .env as not set', () => {
+    const env = validateEnv({
+      ...validEnv,
+      RESEND_API_KEY: '',
+      CRON_SECRET: '',
+    });
+    expect(env.RESEND_API_KEY).toBeUndefined();
+    expect(env.CRON_SECRET).toBeUndefined();
+  });
+
+  it('reject a short CRON_SECRET', () => {
+    expect(() => validateEnv({ ...validEnv, CRON_SECRET: 'short' })).toThrow(
+      /CRON_SECRET/,
+    );
+  });
+});

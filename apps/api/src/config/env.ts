@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+/** `KEY=` in a .env file means "not set", not "set to an empty string". */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    schema.optional(),
+  );
+
 export const envSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
@@ -14,6 +21,18 @@ export const envSchema = z.object({
     .min(32, 'JWT_SECRET must be at least 32 characters long'),
   /** Access token lifetime in seconds. Default: 1 day. */
   JWT_TTL_SECONDS: z.coerce.number().int().positive().default(86_400),
+  /** The web app, for links in emails. */
+  APP_URL: z.url().default('http://localhost:3000'),
+  /** Resend API key. Without it emails are written to the log instead of sent. */
+  RESEND_API_KEY: optional(z.string()),
+  MAIL_FROM: z.string().min(3).default('Slotly <onboarding@resend.dev>'),
+  /**
+   * Shared secret of the scheduler that triggers reminders. Without it the
+   * reminders endpoint is switched off (404).
+   */
+  CRON_SECRET: optional(
+    z.string().min(32, 'CRON_SECRET must be at least 32 characters long'),
+  ),
 });
 
 export type Env = z.infer<typeof envSchema>;
