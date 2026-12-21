@@ -5,6 +5,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { Prisma } from '../generated/prisma/client.js';
+import {
+  NotificationsService,
+  REMINDER_LEAD_MS,
+} from '../notifications/notifications.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SlotsService } from '../slots/slots.service.js';
 import type { AuthUser } from '../auth/auth.types.js';
@@ -49,6 +53,7 @@ export class BookingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly slots: SlotsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async create(
@@ -63,8 +68,9 @@ export class BookingsService {
       throw new BadRequestException('This time is not available for booking');
     }
 
+    let booking: BookingView;
     try {
-      return await this.prisma.booking.create({
+      booking = await this.prisma.booking.create({
         data: {
           clientId,
           masterId: service.master.id,
@@ -74,6 +80,12 @@ export class BookingsService {
             dto.startsAt.getTime() + service.durationMinutes * MINUTE_MS,
           ),
           note: dto.note,
+          // Booked less than a day ahead: the confirmation sent right now
+          // already does the job of the reminder.
+          reminderSentAt:
+            dto.startsAt.getTime() - now.getTime() < REMINDER_LEAD_MS
+              ? now
+              : null,
         },
         select: bookingSelect,
       });
@@ -85,6 +97,10 @@ export class BookingsService {
       }
       throw error;
     }
+
+    // After the booking is saved, never instead of it: the email can't fail it.
+    await this.notifications.bookingConfirmed(booking.id);
+    return booking;
   }
 
   /** Upcoming ones soonest first, past ones latest first. */

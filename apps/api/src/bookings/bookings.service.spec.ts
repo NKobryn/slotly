@@ -3,6 +3,7 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common';
+import type { NotificationsService } from '../notifications/notifications.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { SlotsService } from '../slots/slots.service.js';
 import { BookingsService, isOverlapViolation } from './bookings.service.js';
@@ -21,7 +22,12 @@ describe('BookingsService', () => {
   };
   const prisma = { booking } as unknown as PrismaService;
   const slots = { findBookableService: vi.fn(), isValidStart: vi.fn() };
-  const service = new BookingsService(prisma, slots as unknown as SlotsService);
+  const notifications = { bookingConfirmed: vi.fn() };
+  const service = new BookingsService(
+    prisma,
+    slots as unknown as SlotsService,
+    notifications as unknown as NotificationsService,
+  );
 
   const bookable = {
     id: 'service-id',
@@ -38,6 +44,7 @@ describe('BookingsService', () => {
     slots.findBookableService.mockResolvedValue(bookable);
     slots.isValidStart.mockReturnValue(true);
     booking.updateMany.mockResolvedValue({ count: 1 });
+    booking.create.mockResolvedValue({ id: BOOKING_ID });
   });
 
   describe('create', () => {
@@ -48,6 +55,29 @@ describe('BookingsService', () => {
         masterId: 'master-id',
         endsAt: new Date('2026-12-21T07:45:00Z'),
       });
+    });
+
+    it('sends the confirmation after the booking is saved', async () => {
+      await service.create('client-id', dto, NOW);
+
+      expect(notifications.bookingConfirmed).toHaveBeenCalledWith(BOOKING_ID);
+      expect(booking.create.mock.invocationCallOrder[0]).toBeLessThan(
+        notifications.bookingConfirmed.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('owes a reminder for a visit more than a day ahead', async () => {
+      await service.create('client-id', dto, NOW);
+
+      expect(booking.create.mock.calls[0][0].data.reminderSentAt).toBeNull();
+    });
+
+    it('counts the confirmation as the reminder for a visit within a day', async () => {
+      const soon = { ...dto, startsAt: new Date('2026-12-19T09:00:00Z') };
+
+      await service.create('client-id', soon, NOW);
+
+      expect(booking.create.mock.calls[0][0].data.reminderSentAt).toEqual(NOW);
     });
 
     it('returns 400 for a time that is not a slot', async () => {
@@ -69,6 +99,7 @@ describe('BookingsService', () => {
       await expect(service.create('client-id', dto, NOW)).rejects.toThrow(
         ConflictException,
       );
+      expect(notifications.bookingConfirmed).not.toHaveBeenCalled();
     });
   });
 

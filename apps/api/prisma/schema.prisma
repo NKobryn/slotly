@@ -99,17 +99,20 @@ model WorkingHours {
 }
 
 model Booking {
-  id          String        @id @default(uuid()) @db.Uuid
-  clientId    String        @map("client_id") @db.Uuid
-  masterId    String        @map("master_id") @db.Uuid
-  serviceId   String        @map("service_id") @db.Uuid
-  startsAt    DateTime      @map("starts_at") @db.Timestamptz
-  endsAt      DateTime      @map("ends_at") @db.Timestamptz
-  status      BookingStatus @default(CONFIRMED)
-  note        String?
-  cancelledAt DateTime?     @map("cancelled_at") @db.Timestamptz
-  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+  id             String        @id @default(uuid()) @db.Uuid
+  clientId       String        @map("client_id") @db.Uuid
+  masterId       String        @map("master_id") @db.Uuid
+  serviceId      String        @map("service_id") @db.Uuid
+  startsAt       DateTime      @map("starts_at") @db.Timestamptz
+  endsAt         DateTime      @map("ends_at") @db.Timestamptz
+  status         BookingStatus @default(CONFIRMED)
+  note           String?
+  cancelledAt    DateTime?     @map("cancelled_at") @db.Timestamptz
+  /// Null while the client is still owed a reminder email. A visit booked less
+  /// than a day ahead gets it set right away: the confirmation is the reminder.
+  reminderSentAt DateTime?     @map("reminder_sent_at") @db.Timestamptz
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @map("updated_at") @db.Timestamptz
 
   client  User          @relation(fields: [clientId], references: [id], onDelete: Cascade)
   master  MasterProfile @relation(fields: [masterId], references: [id], onDelete: Cascade)
@@ -117,5 +120,6 @@ model Booking {
 
   @@index([masterId, startsAt])
   @@index([clientId, startsAt])
+  @@index([status, startsAt])
   @@map("bookings")
 }

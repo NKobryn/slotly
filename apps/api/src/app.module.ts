@@ -6,6 +6,7 @@ import { BookingsModule } from './bookings/bookings.module.js';
 import { validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
 import { MastersModule } from './masters/masters.module.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ServicesModule } from './services/services.module.js';
 import { SlotsModule } from './slots/slots.module.js';
@@ -27,6 +28,7 @@ import { WorkingHoursModule } from './working-hours/working-hours.module.js';
     WorkingHoursModule,
     SlotsModule,
     BookingsModule,
+    NotificationsModule,
   ],
   providers: [
     // Validates every @Body/@Query/@Param that declares a zod `schema`.
