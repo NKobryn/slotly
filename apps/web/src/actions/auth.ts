@@ -25,12 +25,14 @@ export async function login(
   const email = text(formData, 'email');
   const password = String(formData.get('password') ?? '');
 
+  let role: AuthResponse['user']['role'];
   try {
-    const { accessToken } = await api<AuthResponse>('/auth/login', {
+    const { accessToken, user } = await api<AuthResponse>('/auth/login', {
       method: 'POST',
       json: { email, password },
     });
     await setSession(accessToken);
+    role = user.role;
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       return { error: 'Невірний email або пароль', values: { email } };
@@ -42,7 +44,7 @@ export async function login(
   }
 
   // redirect() throws on purpose, so it stays outside try/catch.
-  redirect(safeRedirectPath(formData.get('next')));
+  redirect(safeRedirectPath(formData.get('next'), homeFor(role)));
 }
 
 export async function register(
@@ -82,7 +84,13 @@ export async function register(
     throw error;
   }
 
-  redirect(safeRedirectPath(formData.get('next')));
+  // A new master starts by creating their page.
+  redirect(safeRedirectPath(formData.get('next'), homeFor(values.role)));
+}
+
+/** Where to go after signing in when no page asked for it. */
+function homeFor(role: string): string {
+  return role === 'MASTER' ? '/dashboard' : '/';
 }
 
 export async function logout(): Promise<void> {

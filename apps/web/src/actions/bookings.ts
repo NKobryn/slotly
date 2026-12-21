@@ -4,6 +4,7 @@ import { refresh } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { ApiError, api } from '@/lib/api';
 import { bookingHref } from '@/lib/booking-query';
+import { safeRedirectPath } from '@/lib/redirect';
 import { clearSession, getSessionToken } from '@/lib/session';
 import type { Booking } from '@/lib/types';
 
@@ -75,10 +76,11 @@ export async function cancelBooking(
   formData: FormData,
 ): Promise<BookingActionState> {
   const bookingId = text(formData, 'bookingId');
+  const back = safeRedirectPath(formData.get('back'), '/bookings');
 
   const token = await getSessionToken();
   if (!token) {
-    redirectToLogin('/bookings');
+    redirectToLogin(back);
   }
 
   try {
@@ -93,7 +95,7 @@ export async function cancelBooking(
     switch (error.status) {
       case 401:
         await clearSession();
-        return redirectToLogin('/bookings');
+        return redirectToLogin(back);
       case 404:
       case 409:
         refresh();

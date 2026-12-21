@@ -102,3 +102,25 @@ export interface Booking {
   master: { slug: string; displayName: string; timezone: string };
   client: { name: string; phone: string | null };
 }
+
+/** What the master sees about their own profile (GET /masters/me). */
+export interface OwnMasterProfile {
+  id: string;
+  slug: string;
+  displayName: string;
+  specialty: string;
+  bio: string | null;
+  city: string | null;
+  avatarUrl: string | null;
+  timezone: string;
+}
+
+/** A service in the dashboard: hidden ones are listed too. */
+export interface OwnService extends Service {
+  isActive: boolean;
+}
+
+export interface WeeklySchedule {
+  timezone: string;
+  intervals: WorkingInterval[];
+}
