@@ -1,11 +1,13 @@
 import { z } from 'zod';
 
-/** `KEY=` in a .env file means "not set", not "set to an empty string". */
+/**
+ * `KEY=` in a .env file, or a variable left blank in a hosting dashboard,
+ * means "not set", not "set to an empty string".
+ */
+const blankAsUnset = (value: unknown) => (value === '' ? undefined : value);
+
 const optional = <T extends z.ZodType>(schema: T) =>
-  z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    schema.optional(),
-  );
+  z.preprocess(blankAsUnset, schema.optional());
 
 export const envSchema = z.object({
   NODE_ENV: z
@@ -22,10 +24,13 @@ export const envSchema = z.object({
   /** Access token lifetime in seconds. Default: 1 day. */
   JWT_TTL_SECONDS: z.coerce.number().int().positive().default(86_400),
   /** The web app, for links in emails. */
-  APP_URL: z.url().default('http://localhost:3000'),
+  APP_URL: z.preprocess(blankAsUnset, z.url().default('http://localhost:3000')),
   /** Resend API key. Without it emails are written to the log instead of sent. */
   RESEND_API_KEY: optional(z.string()),
-  MAIL_FROM: z.string().min(3).default('Slotly <onboarding@resend.dev>'),
+  MAIL_FROM: z.preprocess(
+    blankAsUnset,
+    z.string().min(3).default('Slotly <onboarding@resend.dev>'),
+  ),
   /**
    * Shared secret of the scheduler that triggers reminders. Without it the
    * reminders endpoint is switched off (404).
