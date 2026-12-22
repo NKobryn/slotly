@@ -4,6 +4,7 @@ import bcrypt from 'bcryptjs';
 import { Prisma } from '../generated/prisma/client.js';
 import type { UsersService } from '../users/users.service.js';
 import { AuthService } from './auth.service.js';
+import type { EmailVerificationService } from './email-verification.service.js';
 import type { JwtPayload } from './auth.types.js';
 
 const SECRET = 'test-secret-that-is-at-least-32-chars';
@@ -14,6 +15,7 @@ const publicUser = {
   name: 'Olena',
   phone: null,
   role: 'CLIENT' as const,
+  emailVerifiedAt: null,
   createdAt: new Date(),
   updatedAt: new Date(),
 };
@@ -25,10 +27,15 @@ describe('AuthService', () => {
     create: vi.fn(),
   };
   const jwt = new JwtService({ secret: SECRET });
+  const verification = { sendLink: vi.fn() };
   let service: AuthService;
 
   beforeAll(() => {
-    service = new AuthService(users as unknown as UsersService, jwt);
+    service = new AuthService(
+      users as unknown as UsersService,
+      jwt,
+      verification as unknown as EmailVerificationService,
+    );
   });
 
   beforeEach(() => {
@@ -53,6 +60,15 @@ describe('AuthService', () => {
       expect(data).not.toHaveProperty('password');
       expect(data.passwordHash).not.toBe(dto.password);
       expect(await bcrypt.compare(dto.password, data.passwordHash)).toBe(true);
+    });
+
+    it('sends the confirmation link to the new user', async () => {
+      users.findByEmailWithPassword.mockResolvedValue(null);
+      users.create.mockResolvedValue(publicUser);
+
+      await service.register(dto);
+
+      expect(verification.sendLink).toHaveBeenCalledWith(publicUser);
     });
 
     it('returns a JWT with the user id and role', async () => {
@@ -120,6 +136,17 @@ describe('AuthService', () => {
       await expect(
         service.login({ email: publicUser.email, password: 'wrong-password' }),
       ).rejects.toBeInstanceOf(UnauthorizedException);
+    });
+
+    it('throws the same 401 for an account made with Google', async () => {
+      users.findByEmailWithPassword.mockResolvedValue({
+        ...publicUser,
+        passwordHash: null,
+      });
+
+      await expect(
+        service.login({ email: publicUser.email, password: 'whatever' }),
+      ).rejects.toThrow('Invalid email or password');
     });
 
     it('throws the same 401 for an unknown email', async () => {

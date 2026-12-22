@@ -199,6 +199,7 @@ async function createDemoData(prisma: Tx, passwordHash: string) {
       name: 'Демо Клієнт',
       role: 'CLIENT',
       passwordHash,
+      emailVerifiedAt: new Date(),
     },
   });
 
@@ -209,6 +210,7 @@ async function createDemoData(prisma: Tx, passwordHash: string) {
         name: master.name,
         role: 'MASTER',
         passwordHash,
+        emailVerifiedAt: new Date(),
         masterProfile: {
           create: {
             slug: master.slug,

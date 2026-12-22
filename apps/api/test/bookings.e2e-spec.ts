@@ -19,6 +19,11 @@ describe('Slots and bookings (e2e)', () => {
       .post('/api/auth/register')
       .send({ email: email(name), password: 'supersecret123', name, role })
       .expect(201);
+    // Booking needs a confirmed email; the link itself is tested in auth e2e.
+    await app.get(PrismaService).user.update({
+      where: { id: res.body.user.id },
+      data: { emailVerifiedAt: new Date() },
+    });
     return `Bearer ${res.body.accessToken as string}`;
   }
 

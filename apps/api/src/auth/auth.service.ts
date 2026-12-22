@@ -9,6 +9,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { type PublicUser, UsersService } from '../users/users.service.js';
 import type { LoginDto, RegisterDto } from './auth.schemas.js';
 import type { AuthResponse, JwtPayload } from './auth.types.js';
+import { EmailVerificationService } from './email-verification.service.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -26,6 +27,7 @@ export class AuthService {
   constructor(
     private readonly users: UsersService,
     private readonly jwt: JwtService,
+    private readonly verification: EmailVerificationService,
   ) {}
 
   async register(dto: RegisterDto): Promise<AuthResponse> {
@@ -39,6 +41,7 @@ export class AuthService {
 
     try {
       const user = await this.users.create({ ...rest, passwordHash });
+      await this.verification.sendLink(user);
       return this.buildResponse(user);
     } catch (error) {
       // Two requests with the same email can pass the check above at the same time;
@@ -60,7 +63,8 @@ export class AuthService {
       user?.passwordHash ?? this.dummyHash,
     );
 
-    if (!user || !passwordMatches) {
+    // An account made with Google or Facebook has no password to match.
+    if (!user?.passwordHash || !passwordMatches) {
       // Same message for both cases: don't reveal which emails are registered.
       throw new UnauthorizedException('Invalid email or password');
     }
@@ -69,7 +73,7 @@ export class AuthService {
     return this.buildResponse(publicUser);
   }
 
-  private async buildResponse(user: PublicUser): Promise<AuthResponse> {
+  async buildResponse(user: PublicUser): Promise<AuthResponse> {
     const payload: JwtPayload = { sub: user.id, role: user.role };
     const accessToken = await this.jwt.signAsync(payload);
     return { accessToken, user };

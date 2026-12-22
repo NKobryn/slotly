@@ -21,19 +21,61 @@ enum BookingStatus {
 }
 
 model User {
-  id           String   @id @default(uuid()) @db.Uuid
-  email        String   @unique
-  passwordHash String   @map("password_hash")
-  name         String
-  phone        String?
-  role         Role     @default(CLIENT)
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique
+  /// Null for accounts that only sign in with Google or Facebook.
+  passwordHash    String?   @map("password_hash")
+  /// Set when the user opens the link from the confirmation email, or signs
+  /// in with a provider that has already checked the address.
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz
+  name            String
+  phone           String?
+  role            Role      @default(CLIENT)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   masterProfile MasterProfile?
   bookings      Booking[]
+  emailTokens   EmailVerificationToken[]
+  oauthAccounts OAuthAccount[]
 
   @@map("users")
+}
+
+/// A link from the confirmation email. Only a SHA-256 hash of the token is
+/// stored: a leaked database dump can't be used to confirm anyone's email.
+model EmailVerificationToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("email_verification_tokens")
+}
+
+enum OAuthProvider {
+  GOOGLE
+  FACEBOOK
+}
+
+/// A Google or Facebook account linked to a Slotly user.
+model OAuthAccount {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  provider       OAuthProvider
+  /// The provider's own stable id ("sub" in Google, "id" in Facebook).
+  providerUserId String        @map("provider_user_id")
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerUserId])
+  @@index([userId])
+  @@map("oauth_accounts")
 }
 
 /// Public profile of a professional who accepts bookings.

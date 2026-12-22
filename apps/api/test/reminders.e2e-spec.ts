@@ -21,6 +21,11 @@ describe('Booking emails and reminders (e2e)', () => {
       .post('/api/auth/register')
       .send({ email: email(name), password: 'supersecret123', name, role })
       .expect(201);
+    // Booking needs a confirmed email; the link itself is tested in auth e2e.
+    await app.get(PrismaService).user.update({
+      where: { id: res.body.user.id },
+      data: { emailVerifiedAt: new Date() },
+    });
     return `Bearer ${res.body.accessToken as string}`;
   }
 
@@ -96,7 +101,10 @@ describe('Booking emails and reminders (e2e)', () => {
     api().post('/api/reminders/run').set('Authorization', `Bearer ${secret}`);
 
   it('emails the client a confirmation right after booking', () => {
-    const [confirmation] = mailsTo('client');
+    // The first email after sign up asks to confirm the address.
+    const confirmation = mailsTo('client').find((m) =>
+      m.subject.startsWith('Запис підтверджено'),
+    )!;
     expect(confirmation.subject).toMatch(/^Запис підтверджено: Haircut/);
     expect(confirmation.html).toContain(`Reminders Test ${runId}`);
   });

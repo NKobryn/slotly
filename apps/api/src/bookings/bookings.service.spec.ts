@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
 import type { NotificationsService } from '../notifications/notifications.service.js';
@@ -20,7 +21,8 @@ describe('BookingsService', () => {
     updateMany: vi.fn(),
     findUniqueOrThrow: vi.fn(),
   };
-  const prisma = { booking } as unknown as PrismaService;
+  const user = { findUnique: vi.fn() };
+  const prisma = { booking, user } as unknown as PrismaService;
   const slots = { findBookableService: vi.fn(), isValidStart: vi.fn() };
   const notifications = { bookingConfirmed: vi.fn() };
   const service = new BookingsService(
@@ -45,6 +47,7 @@ describe('BookingsService', () => {
     slots.isValidStart.mockReturnValue(true);
     booking.updateMany.mockResolvedValue({ count: 1 });
     booking.create.mockResolvedValue({ id: BOOKING_ID });
+    user.findUnique.mockResolvedValue({ emailVerifiedAt: NOW });
   });
 
   describe('create', () => {
@@ -78,6 +81,15 @@ describe('BookingsService', () => {
       await service.create('client-id', soon, NOW);
 
       expect(booking.create.mock.calls[0][0].data.reminderSentAt).toEqual(NOW);
+    });
+
+    it('refuses a client who has not confirmed their email', async () => {
+      user.findUnique.mockResolvedValue({ emailVerifiedAt: null });
+
+      await expect(service.create('client-id', dto, NOW)).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(booking.create).not.toHaveBeenCalled();
     });
 
     it('returns 400 for a time that is not a slot', async () => {

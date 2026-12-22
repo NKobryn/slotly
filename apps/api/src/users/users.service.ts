@@ -7,10 +7,12 @@ export type PublicUser = Omit<User, 'passwordHash'>;
 
 export interface CreateUserData {
   email: string;
-  passwordHash: string;
+  /** Null for an account that signs in only with Google or Facebook. */
+  passwordHash: string | null;
   name: string;
   phone?: string;
   role: Role;
+  emailVerifiedAt?: Date;
 }
 
 const publicUserSelect = {
@@ -19,6 +21,7 @@ const publicUserSelect = {
   name: true,
   phone: true,
   role: true,
+  emailVerifiedAt: true,
   createdAt: true,
   updatedAt: true,
 } as const;
@@ -36,6 +39,25 @@ export class UsersService {
 
   findById(id: string): Promise<PublicUser | null> {
     return this.prisma.user.findUnique({
+      where: { id },
+      select: publicUserSelect,
+    });
+  }
+
+  findByEmail(email: string): Promise<PublicUser | null> {
+    return this.prisma.user.findUnique({
+      where: { email: normalizeEmail(email) },
+      select: publicUserSelect,
+    });
+  }
+
+  /** Keeps the first confirmation time if the address was already confirmed. */
+  async markEmailVerified(id: string, at = new Date()): Promise<PublicUser> {
+    await this.prisma.user.updateMany({
+      where: { id, emailVerifiedAt: null },
+      data: { emailVerifiedAt: at },
+    });
+    return this.prisma.user.findUniqueOrThrow({
       where: { id },
       select: publicUserSelect,
     });

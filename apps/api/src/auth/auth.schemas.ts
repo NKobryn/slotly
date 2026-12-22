@@ -26,3 +26,28 @@ export const loginSchema = z.object({
 
 export type RegisterDto = z.infer<typeof registerSchema>;
 export type LoginDto = z.infer<typeof loginSchema>;
+
+export const confirmEmailSchema = z.object({
+  token: z.string().min(20).max(200),
+});
+
+export type ConfirmEmailDto = z.infer<typeof confirmEmailSchema>;
+
+export const oauthProviderSchema = z.enum(['google', 'facebook']);
+
+export const authorizeUrlQuerySchema = z.object({
+  redirectUri: z.url().max(500),
+  state: z.string().min(16).max(200),
+  codeChallenge: z.string().min(43).max(128),
+});
+
+export const oauthSignInSchema = z.object({
+  code: z.string().min(1).max(2000),
+  redirectUri: z.url().max(500),
+  codeVerifier: z.string().min(43).max(128).optional(),
+  /** Only used when a new account is created. */
+  role: z.enum(['CLIENT', 'MASTER']).default('CLIENT'),
+});
+
+export type AuthorizeUrlQuery = z.infer<typeof authorizeUrlQuerySchema>;
+export type OAuthSignInDto = z.infer<typeof oauthSignInSchema>;

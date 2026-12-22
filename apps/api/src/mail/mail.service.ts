@@ -21,10 +21,12 @@ export class MailService {
   private readonly logger = new Logger(MailService.name);
   private readonly apiKey: string | undefined;
   private readonly from: string;
+  private readonly production: boolean;
 
   constructor(config: ConfigService<Env, true>) {
     this.apiKey = config.get('RESEND_API_KEY', { infer: true });
     this.from = config.get('MAIL_FROM', { infer: true });
+    this.production = config.get('NODE_ENV', { infer: true }) === 'production';
   }
 
   async send(email: Email): Promise<void> {
@@ -32,6 +34,11 @@ export class MailService {
       this.logger.log(
         `Not sent (no RESEND_API_KEY): "${email.subject}" to ${maskEmail(email.to)}`,
       );
+      // Locally the text, with its links, is the only way to read the email.
+      // Never in production: links in emails can be one-time secrets.
+      if (!this.production) {
+        this.logger.log(`\n${email.text}`);
+      }
       return;
     }
 

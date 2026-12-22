@@ -35,6 +35,12 @@ export const envSchema = z.object({
    * Shared secret of the scheduler that triggers reminders. Without it the
    * reminders endpoint is switched off (404).
    */
+  /** Sign in with Google: OAuth client of a Google Cloud project. */
+  GOOGLE_CLIENT_ID: optional(z.string()),
+  GOOGLE_CLIENT_SECRET: optional(z.string()),
+  /** Sign in with Facebook: an app in Meta for Developers. */
+  FACEBOOK_APP_ID: optional(z.string()),
+  FACEBOOK_APP_SECRET: optional(z.string()),
   CRON_SECRET: optional(
     z.string().min(32, 'CRON_SECRET must be at least 32 characters long'),
   ),

@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -61,6 +62,16 @@ export class BookingsService {
     dto: CreateBookingDto,
     now = new Date(),
   ): Promise<BookingView> {
+    // A confirmed address: the master can reach the client, and nobody can
+    // fill a master's day with bookings from made-up emails.
+    const client = await this.prisma.user.findUnique({
+      where: { id: clientId },
+      select: { emailVerifiedAt: true },
+    });
+    if (!client?.emailVerifiedAt) {
+      throw new ForbiddenException('Confirm your email before booking');
+    }
+
     const service = await this.slots.findBookableService(dto.serviceId);
 
     // Working hours, the 15-minute grid, the notice period and the 60-day limit.
