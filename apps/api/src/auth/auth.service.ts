@@ -11,7 +11,7 @@ import type { LoginDto, RegisterDto } from './auth.schemas.js';
 import type { AuthResponse, JwtPayload } from './auth.types.js';
 import { EmailVerificationService } from './email-verification.service.js';
 
-const BCRYPT_ROUNDS = 12;
+export const BCRYPT_ROUNDS = 12;
 
 @Injectable()
 export class AuthService {

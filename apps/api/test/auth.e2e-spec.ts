@@ -216,6 +216,66 @@ describe('Auth (e2e)', () => {
     });
   });
 
+  describe('forgot password', () => {
+    const forgot = (address: string) =>
+      request(app.getHttpServer())
+        .post('/api/auth/password/forgot')
+        .send({ email: address });
+    const resetLink = (address: string) => {
+      const mail = sent.findLast(
+        (m) => m.to === address && m.subject === 'Новий пароль для Slotly',
+      );
+      const link = /https?:\/\/\S+reset-password\S+/.exec(mail?.text ?? '');
+      return link ? new URL(link[0]) : undefined;
+    };
+
+    it('sets a new password with the emailed link, once', async () => {
+      await register({
+        email: email('reset'),
+        password,
+        name: 'Iryna',
+      }).expect(201);
+
+      await forgot(email('reset')).expect(204);
+      const token = resetLink(email('reset'))!.searchParams.get('token');
+
+      const reset = await request(app.getHttpServer())
+        .post('/api/auth/password/reset')
+        .send({ token, password: 'brand-new-pass-1' })
+        .expect(200);
+      expect(reset.body.accessToken).toEqual(expect.any(String));
+      // The link came to the inbox, so the address is confirmed too.
+      expect(reset.body.user.emailVerifiedAt).toEqual(expect.any(String));
+
+      await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email: email('reset'), password })
+        .expect(401);
+      await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email: email('reset'), password: 'brand-new-pass-1' })
+        .expect(200);
+
+      // The same link a second time is refused.
+      await request(app.getHttpServer())
+        .post('/api/auth/password/reset')
+        .send({ token, password: 'another-pass-22' })
+        .expect(400);
+    });
+
+    it('answers the same for an unknown email and sends nothing', async () => {
+      await forgot(email('nobody')).expect(204);
+      expect(resetLink(email('nobody'))).toBeUndefined();
+    });
+
+    it('checks the new password like at sign up', async () => {
+      await request(app.getHttpServer())
+        .post('/api/auth/password/reset')
+        .send({ token: 'x'.repeat(43), password: 'short' })
+        .expect(400);
+    });
+  });
+
   describe('sign in with Google or Facebook', () => {
     it('reports which providers are set up', async () => {
       const res = await request(app.getHttpServer())

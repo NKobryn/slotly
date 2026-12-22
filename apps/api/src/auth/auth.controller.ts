@@ -15,6 +15,8 @@ import {
   authorizeUrlQuerySchema,
   type ConfirmEmailDto,
   confirmEmailSchema,
+  type ForgotPasswordDto,
+  forgotPasswordSchema,
   type LoginDto,
   loginSchema,
   type OAuthSignInDto,
@@ -22,10 +24,13 @@ import {
   oauthSignInSchema,
   type RegisterDto,
   registerSchema,
+  type ResetPasswordDto,
+  resetPasswordSchema,
 } from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
 import { EmailVerificationService } from './email-verification.service.js';
 import { OAuthService, type ProviderName } from './oauth.service.js';
+import { PasswordResetService } from './password-reset.service.js';
 import type { AuthResponse, AuthUser } from './auth.types.js';
 import { CurrentUser } from './decorators/current-user.decorator.js';
 import { Public } from './decorators/public.decorator.js';
@@ -37,6 +42,7 @@ export class AuthController {
     private readonly users: UsersService,
     private readonly verification: EmailVerificationService,
     private readonly oauth: OAuthService,
+    private readonly passwordReset: PasswordResetService,
   ) {}
 
   @Public()
@@ -80,6 +86,29 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   resendConfirmation(@CurrentUser() user: AuthUser): Promise<void> {
     return this.verification.resend(user.id);
+  }
+
+  // ---------- Forgot password ----------
+
+  /** 204 whether or not the email is registered: no hint who uses Slotly. */
+  @Public()
+  @Post('password/forgot')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  forgotPassword(
+    @Body({ schema: forgotPasswordSchema }) dto: ForgotPasswordDto,
+  ): Promise<void> {
+    return this.passwordReset.requestReset(dto.email);
+  }
+
+  /** Sets the new password and signs the user in right away. */
+  @Public()
+  @Post('password/reset')
+  @HttpCode(HttpStatus.OK)
+  async resetPassword(
+    @Body({ schema: resetPasswordSchema }) dto: ResetPasswordDto,
+  ): Promise<AuthResponse> {
+    const user = await this.passwordReset.reset(dto.token, dto.password);
+    return this.auth.buildResponse(user);
   }
 
   // ---------- Sign in with Google or Facebook ----------

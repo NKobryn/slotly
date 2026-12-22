@@ -51,3 +51,15 @@ export const oauthSignInSchema = z.object({
 
 export type AuthorizeUrlQuery = z.infer<typeof authorizeUrlQuerySchema>;
 export type OAuthSignInDto = z.infer<typeof oauthSignInSchema>;
+
+export const forgotPasswordSchema = z.object({
+  email: z.email().max(254),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(20).max(200),
+  password,
+});
+
+export type ForgotPasswordDto = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordDto = z.infer<typeof resetPasswordSchema>;

@@ -9,6 +9,7 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { EmailVerificationService } from './email-verification.service.js';
 import { OAuthService } from './oauth.service.js';
+import { PasswordResetService } from './password-reset.service.js';
 import { JwtAuthGuard } from './guards/jwt-auth.guard.js';
 import { RolesGuard } from './guards/roles.guard.js';
 
@@ -31,6 +32,7 @@ import { RolesGuard } from './guards/roles.guard.js';
     AuthService,
     EmailVerificationService,
     OAuthService,
+    PasswordResetService,
     // Applied to every route in the app, in this order; use @Public() to opt out.
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
