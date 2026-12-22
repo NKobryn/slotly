@@ -60,6 +60,10 @@ What the Blueprint does:
 The session cookie gets the `Secure` flag automatically in production, so it is sent
 only over HTTPS.
 
+[`apps/web/vercel.json`](../apps/web/vercel.json) runs the server code in Frankfurt
+(`fra1`), next to the API and the database: every page makes a few API calls, and
+Vercel's default region is in the US.
+
 ## 4. Emails and reminders (optional)
 
 Without these settings everything works, emails are only written to the API log.
