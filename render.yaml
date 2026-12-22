@@ -28,6 +28,15 @@ services:
       # Optional: without it emails are only written to the log.
       - key: RESEND_API_KEY
         sync: false
+      # Optional: sign in with Google and Facebook (see docs/DEPLOYMENT.md).
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: FACEBOOK_APP_ID
+        sync: false
+      - key: FACEBOOK_APP_SECRET
+        sync: false
       # Shared with the GitHub Actions reminders workflow (repository secret).
       - key: CRON_SECRET
         generateValue: true

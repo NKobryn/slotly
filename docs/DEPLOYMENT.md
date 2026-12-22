@@ -64,6 +64,10 @@ only over HTTPS.
 
 Without these settings everything works, emails are only written to the API log.
 
+Sign up sends a confirmation link, and a client needs a confirmed email to book. With
+Resend's test sender those emails reach only your own address, so other visitors can
+sign in with Google or Facebook, or use the demo accounts, which are confirmed.
+
 1. **Resend.** Create an API key at [resend.com](https://resend.com) and set
    `RESEND_API_KEY` on Render. The test sender `onboarding@resend.dev` delivers only to
    the address of your Resend account; to email real clients, verify a domain there and
@@ -80,7 +84,36 @@ Without these settings everything works, emails are only written to the API log.
 GitHub turns scheduled workflows off after 60 days without commits in a public
 repository; the Actions tab has a button to turn it back on.
 
-## 5. Demo data (optional)
+## 5. Sign in with Google and Facebook (optional)
+
+The buttons appear once the keys are set on Render. Replace `<web>` with the Vercel
+address of the web app. Locally, put the same keys into `.env` and use
+`http://localhost:3000` instead.
+
+**Google**
+
+1. [Google Cloud Console](https://console.cloud.google.com): create a project, then
+   **Google Auth Platform > Branding**: app name Slotly, your email, and the privacy
+   policy `https://<web>/privacy`.
+2. **Audience**: External. While the app is in testing, only the test users you add
+   there can sign in; **Publish app** opens it to everyone (the basic profile and email
+   scopes need no review).
+3. **Clients > Create client**: Web application, authorized redirect URI
+   `https://<web>/auth/google/callback`.
+4. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on Render.
+
+**Facebook**
+
+1. [Meta for Developers](https://developers.facebook.com/apps): create an app with the
+   use case "Authenticate and request data from users with Facebook Login".
+2. Use case settings: add the `email` permission. In **Facebook Login > Settings**,
+   valid OAuth redirect URI `https://<web>/auth/facebook/callback`.
+3. **App settings > Basic**: privacy policy URL and user data deletion URL, both
+   `https://<web>/privacy`.
+4. Set `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET` on Render. In development mode only
+   people with a role in the app can sign in; publish the app to open it to everyone.
+
+## 6. Demo data (optional)
 
 To show the catalog to visitors, run the seed once from your machine against the Neon
 database:

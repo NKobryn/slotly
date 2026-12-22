@@ -76,6 +76,11 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 | GET    | `/api/health`                   | public | API and database status                              |
 | POST   | `/api/auth/register`            | public | Sign up as a client or a master                      |
 | POST   | `/api/auth/login`               | public | Sign in, returns an access token                     |
+| POST   | `/api/auth/verify-email`        | public | Confirm the email with the token from the link       |
+| POST   | `/api/auth/verify-email/resend` | user   | Send a new confirmation link (once a minute)         |
+| GET    | `/api/auth/oauth/providers`     | public | Which of Google and Facebook are set up              |
+| GET    | `/api/auth/oauth/:provider/authorize-url` | public | Consent screen address: `?redirectUri=&state=&codeChallenge=` |
+| POST   | `/api/auth/oauth/:provider`     | public | Trade the provider's code for a Slotly token         |
 | GET    | `/api/auth/me`                  | user   | Current user profile                                 |
 | GET    | `/api/masters`                  | public | Catalog: search, filters and pages                   |
 | POST   | `/api/masters/me`               | master | Create own master profile (one per account)          |
@@ -193,6 +198,23 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 - **Locally nothing is sent.** Without `RESEND_API_KEY` emails are written to the API
   log, with the address masked. User text is HTML-escaped in the email body.
 
+### Email confirmation and social sign in
+
+- **A confirmed email is needed to book.** Sign up sends a link with a 32-byte random
+  token; only its SHA-256 hash is stored, it works once and for 24 hours. A new link
+  can be requested once a minute.
+- **The link opens a page with a button**, not an action: mail scanners open every link
+  in an email, and a GET that changes data would confirm the address for them.
+- **Google and Facebook** use the authorization code flow. The web app keeps a random
+  `state` (against CSRF) and, for Google, a PKCE verifier in a short-lived httpOnly
+  cookie; the API trades the code for the profile with the client secret, which never
+  leaves the API. Codes are accepted only for the web app's own callback address.
+- **One person, one account.** A provider account is linked to an existing user with
+  the same email only when the provider has confirmed that email; otherwise anyone
+  could take over an account by creating a Google profile with someone's address.
+  Accounts made this way have no password and are already confirmed.
+- The buttons appear only for providers whose keys are set.
+
 ### Security notes
 
 - Passwords are hashed with bcrypt (12 rounds); hashes never leave the API.
@@ -215,8 +237,10 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 | `/dashboard/services` | Master: add, edit, hide and bring back services       |
 | `/dashboard/hours` | Master: weekly hours with breaks, copy Monday to weekdays |
 | `/dashboard/profile` | Master: create or edit the public page                 |
-| `/login`           | Sign in                                                  |
+| `/login`           | Sign in with email, Google or Facebook                   |
 | `/register`        | Sign up as a client or a master                          |
+| `/verify-email`    | Confirm the email from the link in the letter            |
+| `/privacy`         | Privacy policy and how to delete your data               |
 
 - **The token never reaches the browser's JavaScript.** Server Actions call the API and
   keep the JWT in an `httpOnly`, `SameSite=Lax` cookie that expires with the token.
