@@ -78,6 +78,8 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 | POST   | `/api/auth/login`               | public | Sign in, returns an access token                     |
 | POST   | `/api/auth/verify-email`        | public | Confirm the email with the token from the link       |
 | POST   | `/api/auth/verify-email/resend` | user   | Send a new confirmation link (once a minute)         |
+| POST   | `/api/auth/password/forgot`     | public | Email a reset link; same answer for any address      |
+| POST   | `/api/auth/password/reset`      | public | Set a new password with the link, signs in           |
 | GET    | `/api/auth/oauth/providers`     | public | Which of Google and Facebook are set up              |
 | GET    | `/api/auth/oauth/:provider/authorize-url` | public | Consent screen address: `?redirectUri=&state=&codeChallenge=` |
 | POST   | `/api/auth/oauth/:provider`     | public | Trade the provider's code for a Slotly token         |
@@ -215,6 +217,20 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
   Accounts made this way have no password and are already confirmed.
 - The buttons appear only for providers whose keys are set.
 
+### Forgot password
+
+- **The form never says whether an email is registered**: the API answers 204 for any
+  address and sends at most one letter a minute, so it can't be used to find out who
+  uses Slotly or to flood someone's inbox.
+- The link works once and for **1 hour** (shorter than the confirmation link: it lets
+  someone take over the account). Like every token here, only its SHA-256 is stored.
+  Of two requests with the same link, only the one that deletes it changes the password.
+- Opening the letter proves the inbox is yours, so a reset also confirms the email.
+  An account made with Google gets a password this way too.
+- Known limit: sessions are stateless JWTs, so a session opened before the reset stays
+  valid until it expires. Revoking them would need a check against the database on
+  every request (for example a `passwordChangedAt` compared with the token's `iat`).
+
 ### Security notes
 
 - Passwords are hashed with bcrypt (12 rounds); hashes never leave the API.
@@ -240,6 +256,8 @@ All routes require a `Authorization: Bearer <token>` header unless marked as pub
 | `/login`           | Sign in with email, Google or Facebook                   |
 | `/register`        | Sign up as a client or a master                          |
 | `/verify-email`    | Confirm the email from the link in the letter            |
+| `/forgot-password` | Ask for a link to set a new password                     |
+| `/reset-password`  | Set a new password from the link in the letter           |
 | `/privacy`         | Privacy policy and how to delete your data               |
 
 - **The token never reaches the browser's JavaScript.** Server Actions call the API and

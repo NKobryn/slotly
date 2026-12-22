@@ -46,6 +46,14 @@ export function LoginForm({
         required
         error={state.fieldErrors?.password}
       />
+      <p className="-mt-2 text-right text-sm">
+        <Link
+          href="/forgot-password"
+          className="font-medium text-brand-700 hover:underline"
+        >
+          Забули пароль?
+        </Link>
+      </p>
 
       <SubmitButton pendingText="Входимо...">Увійти</SubmitButton>
 
