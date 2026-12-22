@@ -24,6 +24,7 @@ import { formatDuration, formatPrice } from '@/lib/format';
 import { getMaster } from '@/lib/masters';
 import { getCurrentUser } from '@/lib/session';
 import type { DaySlots, PublicMasterProfile, Service, Slot } from '@/lib/types';
+import { ResendConfirmation } from '@/components/auth/resend-confirmation';
 import { BookingForm } from './booking-form';
 
 export async function generateMetadata({
@@ -203,6 +204,14 @@ async function BookingSteps({
           <p className="rounded-xl bg-stone-50 px-3.5 py-2.5 text-sm text-stone-600">
             Ви увійшли як майстер. Записуватися можуть лише клієнти.
           </p>
+        ) : !user.emailVerifiedAt ? (
+          <div className="space-y-3 rounded-xl border border-gold-400/50 bg-gold-100/60 p-4 text-sm text-brand-950">
+            <p>
+              Щоб записатися, підтвердіть пошту <strong>{user.email}</strong>:
+              відкрийте лист від Slotly і натисніть кнопку в ньому.
+            </p>
+            <ResendConfirmation />
+          </div>
         ) : (
           <BookingForm
             key={chosen.startsAt}

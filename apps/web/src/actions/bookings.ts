@@ -53,7 +53,11 @@ export async function createBooking(
         await clearSession();
         return redirectToLogin(backHref);
       case 403:
-        return { error: 'Записуватися можуть лише клієнти.' };
+        return {
+          error: error.messages.some((m) => m.includes('email'))
+            ? 'Спершу підтвердіть пошту: ми надіслали вам лист.'
+            : 'Записуватися можуть лише клієнти.',
+        };
       case 409:
         // Someone took this slot a moment ago (the database refused a
         // double booking). Re-render the page, so the slot list is fresh.

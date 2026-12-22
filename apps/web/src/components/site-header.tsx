@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
+import { ConfirmEmailBanner } from './auth/confirm-email-banner';
 import { Logo } from './logo';
-import { MainNav } from './main-nav';
+import { MainNav, MainNavLinks } from './main-nav';
 import { UserNav } from './user-nav';
 
 export function SiteHeader() {
@@ -9,7 +10,9 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
         <div className="flex items-center gap-8">
           <Logo />
-          <MainNav />
+          <Suspense fallback={<MainNavLinks />}>
+            <MainNav />
+          </Suspense>
         </div>
 
         {/* Reads the session cookie, so it renders per request; the rest of the header is static. */}
@@ -17,6 +20,9 @@ export function SiteHeader() {
           <UserNav />
         </Suspense>
       </div>
+      <Suspense>
+        <ConfirmEmailBanner />
+      </Suspense>
     </header>
   );
 }

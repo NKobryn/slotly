@@ -8,17 +8,25 @@ const LINKS = [
   { href: '/masters', label: 'Майстри' },
 ] as const;
 
+/** Highlights the current section; needs the URL, so it streams in. */
 export function MainNav() {
-  const pathname = usePathname();
+  return <MainNavLinks pathname={usePathname()} />;
+}
 
+/**
+ * The same links without a highlight, for the prerendered shell: the URL of a
+ * dynamic page is only known at request time.
+ */
+export function MainNavLinks({ pathname }: { pathname?: string }) {
   return (
     <nav aria-label="Основна навігація" className="hidden sm:block">
       <ul className="flex items-center gap-1">
         {LINKS.map((link) => {
           const active =
-            link.href === '/'
+            pathname !== undefined &&
+            (link.href === '/'
               ? pathname === '/'
-              : pathname.startsWith(link.href);
+              : pathname.startsWith(link.href));
           return (
             <li key={link.href}>
               <Link

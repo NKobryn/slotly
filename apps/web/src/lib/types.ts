@@ -8,6 +8,8 @@ export interface PublicUser {
   name: string;
   phone: string | null;
   role: Role;
+  /** Null until the user opens the link from the confirmation email. */
+  emailVerifiedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -124,3 +126,6 @@ export interface WeeklySchedule {
   timezone: string;
   intervals: WorkingInterval[];
 }
+
+export type OAuthProviderName = 'google' | 'facebook';
+export type OAuthProviders = Record<OAuthProviderName, boolean>;
