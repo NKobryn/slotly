@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { getOAuthProviders } from '@/lib/oauth';
 import { safeRedirectPath } from '@/lib/redirect';
 import { getCurrentUser } from '@/lib/session';
 import { RegisterForm } from './register-form';
@@ -40,6 +41,7 @@ async function RegisterGate({
     <RegisterForm
       next={nextPath}
       initialRole={role === 'MASTER' ? 'MASTER' : 'CLIENT'}
+      providers={await getOAuthProviders()}
     />
   );
 }

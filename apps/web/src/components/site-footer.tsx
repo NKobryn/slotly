@@ -48,7 +48,12 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-stone-100">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-4 text-xs text-stone-500 sm:flex-row sm:justify-between">
-          <p>© 2026 Slotly. Навчальний портфоліо-проєкт.</p>
+          <p>
+            © 2026 Slotly. Навчальний портфоліо-проєкт.{' '}
+            <Link href="/privacy" className="underline hover:text-brand-700">
+              Політика конфіденційності
+            </Link>
+          </p>
           <p>Next.js · NestJS · PostgreSQL</p>
         </div>
       </div>

@@ -19,3 +19,8 @@ export function safeRedirectPath(
   }
   return value;
 }
+
+/** Where to go after signing in when no page asked for it. */
+export function homeFor(role: string): string {
+  return role === 'MASTER' ? '/dashboard' : '/';
+}

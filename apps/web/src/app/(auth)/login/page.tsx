@@ -1,11 +1,18 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
+import { getOAuthProviders } from '@/lib/oauth';
 import { safeRedirectPath } from '@/lib/redirect';
 import { getCurrentUser } from '@/lib/session';
 import { LoginForm } from './login-form';
 
 export const metadata: Metadata = { title: 'Вхід' };
+
+/** Set by the Google and Facebook callback when the sign in didn't work out. */
+const OAUTH_ERRORS: Record<string, string> = {
+  oauth: 'Не вдалося увійти. Спробуйте ще раз або увійдіть з поштою.',
+  oauth_cancelled: 'Вхід скасовано.',
+};
 
 export default function LoginPage({ searchParams }: PageProps<'/login'>) {
   return (
@@ -23,7 +30,7 @@ export default function LoginPage({ searchParams }: PageProps<'/login'>) {
 async function LoginGate({
   searchParams,
 }: Pick<PageProps<'/login'>, 'searchParams'>) {
-  const { next } = await searchParams;
+  const { next, error } = await searchParams;
   const nextPath =
     typeof next === 'string' ? safeRedirectPath(next) : undefined;
 
@@ -31,7 +38,13 @@ async function LoginGate({
     redirect(nextPath ?? '/');
   }
 
-  return <LoginForm next={nextPath} />;
+  return (
+    <LoginForm
+      next={nextPath}
+      providers={await getOAuthProviders()}
+      initialError={OAUTH_ERRORS[String(error)]}
+    />
+  );
 }
 
 function FormSkeleton() {

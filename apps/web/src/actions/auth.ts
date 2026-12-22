@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { ApiError, api } from '@/lib/api';
 import { type AuthField, toFieldErrors } from '@/lib/auth-errors';
-import { safeRedirectPath } from '@/lib/redirect';
+import { homeFor, safeRedirectPath } from '@/lib/redirect';
 import { clearSession, setSession } from '@/lib/session';
 import type { AuthResponse } from '@/lib/types';
 
@@ -86,11 +86,6 @@ export async function register(
 
   // A new master starts by creating their page.
   redirect(safeRedirectPath(formData.get('next'), homeFor(values.role)));
-}
-
-/** Where to go after signing in when no page asked for it. */
-function homeFor(role: string): string {
-  return role === 'MASTER' ? '/dashboard' : '/';
 }
 
 export async function logout(): Promise<void> {

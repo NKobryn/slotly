@@ -1,12 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState } from 'react';
+import { useActionState, useState } from 'react';
 import { type AuthFormState, register } from '@/actions/auth';
 import { FormError } from '@/components/form/form-error';
 import { SubmitButton } from '@/components/form/submit-button';
+import { OAuthButtons } from '@/components/auth/oauth-buttons';
 import { TextField } from '@/components/form/text-field';
-import type { Role } from '@/lib/types';
+import type { OAuthProviders, Role } from '@/lib/types';
 
 const ROLES: { value: Role; title: string; text: string }[] = [
   { value: 'CLIENT', title: 'Я клієнт', text: 'Хочу записуватися до майстрів' },
@@ -16,15 +17,18 @@ const ROLES: { value: Role; title: string; text: string }[] = [
 export function RegisterForm({
   next,
   initialRole,
+  providers,
 }: {
   next?: string;
   initialRole: Role;
+  providers: OAuthProviders;
 }) {
   const [state, formAction] = useActionState<AuthFormState, FormData>(
     register,
     {},
   );
-  const role = state.values?.role ?? initialRole;
+  // Controlled: "Google" and "Facebook" create the account with this role too.
+  const [role, setRole] = useState<Role>(initialRole);
 
   return (
     <form action={formAction} className="space-y-4" noValidate>
@@ -43,7 +47,8 @@ export function RegisterForm({
                 type="radio"
                 name="role"
                 value={option.value}
-                defaultChecked={role === option.value}
+                checked={role === option.value}
+                onChange={() => setRole(option.value)}
                 className="sr-only"
               />
               <span className="block text-sm font-semibold">
@@ -56,6 +61,8 @@ export function RegisterForm({
           ))}
         </div>
       </fieldset>
+
+      <OAuthButtons providers={providers} next={next} role={role} />
 
       <TextField
         name="name"
@@ -98,6 +105,14 @@ export function RegisterForm({
       <SubmitButton pendingText="Створюємо акаунт...">
         Створити акаунт
       </SubmitButton>
+
+      <p className="text-center text-xs text-stone-500">
+        Реєструючись, ви погоджуєтеся з{' '}
+        <Link href="/privacy" className="underline hover:text-brand-700">
+          політикою конфіденційності
+        </Link>
+        .
+      </p>
 
       <p className="text-center text-sm text-stone-600">
         Вже є акаунт?{' '}

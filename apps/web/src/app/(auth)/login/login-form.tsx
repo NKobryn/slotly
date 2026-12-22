@@ -5,9 +5,19 @@ import { useActionState } from 'react';
 import { type AuthFormState, login } from '@/actions/auth';
 import { FormError } from '@/components/form/form-error';
 import { SubmitButton } from '@/components/form/submit-button';
+import { OAuthButtons } from '@/components/auth/oauth-buttons';
 import { TextField } from '@/components/form/text-field';
+import type { OAuthProviders } from '@/lib/types';
 
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({
+  next,
+  providers,
+  initialError,
+}: {
+  next?: string;
+  providers: OAuthProviders;
+  initialError?: string;
+}) {
   const [state, formAction] = useActionState<AuthFormState, FormData>(
     login,
     {},
@@ -16,7 +26,8 @@ export function LoginForm({ next }: { next?: string }) {
   return (
     <form action={formAction} className="space-y-4" noValidate>
       {next && <input type="hidden" name="next" value={next} />}
-      <FormError message={state.error} />
+      <FormError message={state.error ?? initialError} />
+      <OAuthButtons providers={providers} next={next} />
 
       <TextField
         name="email"
